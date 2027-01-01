@@ -15,8 +15,14 @@ export const RAG_DEFAULT_MIN_SCORE = 0.35;
 export const RAG_DEFAULT_RERANK_ENABLED = true;
 export const RAG_DEFAULT_RERANK_MODEL = "@cf/baai/bge-reranker-base";
 export const RAG_DEFAULT_RECALL_K = 15;
-/** Minimum sigmoid-normalized rerank relevance (0..1) kept for the prompt. */
-export const RAG_DEFAULT_RERANK_MIN_SCORE = 0.3;
+/**
+ * Rerank cutoff. Workers AI returns sigmoid-normalized relevance in (0,1) and
+ * relevant pairs often land well below 0.1, so the absolute floor is tiny and
+ * the real filter is relative to the best chunk: keep chunks whose relevance
+ * is at least `topRelevance * cutoff`.
+ */
+export const RAG_DEFAULT_RERANK_MIN_SCORE = 0.0005;
+export const RAG_DEFAULT_RERANK_RELATIVE_CUTOFF = 0.1;
 /** Weekly refresh for the daily cron tick. */
 export const RAG_DEFAULT_REFRESH_INTERVAL_HOURS = 168;
 /** Hard cap on the retrieved context injected into the system prompt. */
@@ -70,6 +76,12 @@ export function getRagRecallK(): number {
 export function getRagRerankMinScore(): number {
     const value = parseNumber(process.env.RAG_RERANK_MIN_SCORE);
     if (value === null) return RAG_DEFAULT_RERANK_MIN_SCORE;
+    return Math.min(1, Math.max(0, value));
+}
+
+export function getRagRerankRelativeCutoff(): number {
+    const value = parseNumber(process.env.RAG_RERANK_RELATIVE_CUTOFF);
+    if (value === null) return RAG_DEFAULT_RERANK_RELATIVE_CUTOFF;
     return Math.min(1, Math.max(0, value));
 }
 

@@ -4,6 +4,7 @@ import {
     getRagRecallK,
     getRagRerankMinScore,
     getRagRerankModel,
+    getRagRerankRelativeCutoff,
     getRagTopK,
     isRagEnabled,
     isRagRerankEnabled,
@@ -142,11 +143,20 @@ export async function runRetrieval(rawQuery: string): Promise<RetrievalResult> {
                 candidate.rerankScore = score.score;
                 candidate.rerankRelevance = score.relevance;
             }
-            const minRelevance = getRagRerankMinScore();
-            selected = candidates
-                .filter(
-                    (c) => c.rerankScore !== null && (c.rerankRelevance ?? 0) >= minRelevance
-                )
+            // Filter at max(absolute floor, topRelevance * relative cutoff):
+            // the reranker's calibrated probabilities are small in absolute
+            // terms, but the gap between relevant and noise chunks is large.
+            const scored = candidates.filter((c) => c.rerankScore !== null);
+            let topRelevance = 0;
+            for (const c of scored) {
+                topRelevance = Math.max(topRelevance, c.rerankRelevance ?? 0);
+            }
+            const threshold = Math.max(
+                getRagRerankMinScore(),
+                topRelevance * getRagRerankRelativeCutoff()
+            );
+            selected = scored
+                .filter((c) => (c.rerankRelevance ?? 0) >= threshold)
                 .sort((a, b) => (b.rerankScore ?? -Infinity) - (a.rerankScore ?? -Infinity))
                 .slice(0, topK);
             rerankUsed = true;
@@ -190,6 +200,7 @@ export function getRetrievalConfig() {
         rerankEnabled: isRagRerankEnabled(),
         rerankModel: getRagRerankModel(),
         rerankMinScore: getRagRerankMinScore(),
+        rerankRelativeCutoff: getRagRerankRelativeCutoff(),
     };
 }
 
