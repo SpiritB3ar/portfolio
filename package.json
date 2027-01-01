@@ -63,7 +63,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261015.1",
-    "@opennextjs/cloudflare": "^1.20.12",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@prisma/cli-engine": "0.7.0",
     "@tanstack/react-query-devtools": "5.101.0",
     "@types/react": "19.3.0",
@@ -75,7 +75,7 @@
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "wrangler": "^4.151.0"
+    "wrangler": "^4.177.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

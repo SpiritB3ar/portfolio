@@ -146,7 +146,7 @@ Lecturas públicas van directo a Prisma (sin HTTP, prerenderizables). Mutaciones
 
 ## Rama `cloudflare-opennext` (deploy alternativo en Workers) — DESPLEGADO ✅
 
-- URL prod: `https://dranzr.com` (custom domain, route de zona `dranzr.com/*` → worker `portfolio`, declarado en `wrangler.jsonc`); alias técnico `https://portfolio.cardenascode7.workers.dev`. Desplegado 2026-10-16, adapter `@opennextjs/cloudflare@1.20.12`.
+- URL prod: `https://dranzr.com` (custom domain, route de zona `dranzr.com/*` → worker `portfolio`, declarado en `wrangler.jsonc`); alias técnico `https://portfolio.cardenascode7.workers.dev`. Desplegado 2026-10-16, actualmente Next 16.5.3 + adapter `@opennextjs/cloudflare@1.21.2`.
 - Custom domain NO usar: el apex tiene registros DNS gestionados externamente, así que `custom_domain: true` falla. Va por `routes` con `zone_name`. Nunca declarar `workers_dev: false` sin querer: un deploy parcial con custom domain lo apagó una vez y tumbó el subdominio.
 - `next.config.js` `images.qualities: [75, 90]` (Next 16 exige allowlist de quality); el retrato del hero usa `quality={90}` + `preload` (`priority` está deprecado en Next 16). Cloudflare Images re-encoda: sirve WebP (~150KB) con `Vary: Accept`.
 - Adapter + `wrangler.jsonc` (R2 `portfolio-opennext-cache` creado, binding `AI`, `nodejs_compat`). Proxy (`proxy.ts`) incluido en el bundle.
@@ -157,7 +157,7 @@ Lecturas públicas van directo a Prisma (sin HTTP, prerenderizables). Mutaciones
 - BD en Workers: Prisma 8 usa el driver `mongodb` directo (verificado en prod contra Atlas). Accelerate **no soporta MongoDB**; el worker usa `DATABASE_URL` normal vía `wrangler secret put` (ya subidos `DATABASE_URL` + `ADMIN_API_KEY`).
 - `DATABASE_URL` del worker lleva `&maxIdleTimeMS=1000&socketTimeoutMS=5000` (el `.env` local, no): workerd invalida los sockets al terminar cada request y el pool reciclaba conexiones muertas en turnos alternos (50% hangs). Con idle cap bajo cada request abre conexión fresca. Si ves hangs alternados en prod, revisar estos params.
 - `.npmrc` con `node-linker=hoisted`: el layout pnpm aislado rompe esbuild en Windows (`Cannot read directory .pnpm/...`); con hoisted `pnpm build:cf` funciona en Windows. No quitar sin re-verificar el build.
-- Notas de versión: adapter 1.20.12 requerido por Next 16.4 (`preview-props.json` no se incrustaba en 1.20.11 → worker 500 en init).
+- Notas de versión: Next 16.5.3 exige adapter `@opennextjs/cloudflare@1.21.2` + `wrangler@4.177.0`; con 1.20.12 el worker revienta al iniciar (`ReferenceError` en `load-manifest.external.js` → error 1101) y hay que hacer rollback. Antes, 1.20.12 era el mínimo para Next 16.4 (`preview-props.json` no se incrustaba en 1.20.11 → worker 500 en init).
 - `pnpm build:cf` / `deploy` / `preview` en `package.json`. OAuth con scopes k2 incompletos — si el deploy se queja, `wrangler login` para refrescar.
 
 <!-- BEGIN:nextjs-agent-rules -->
