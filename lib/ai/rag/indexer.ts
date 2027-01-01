@@ -53,6 +53,7 @@ export async function reindexRag(): Promise<ReindexResult> {
                 type: chunk.type,
                 title: chunk.title,
                 docId: chunk.docId,
+                ...(chunk.slug ? { slug: chunk.slug } : {}),
                 text: chunk.text,
             },
         }));

@@ -1,12 +1,7 @@
 import { NextRequest } from "next/server";
 import { fail, ok, serverError } from "@/lib/api";
-import {
-    getRagEmbeddingModel,
-    getRagMinScore,
-    getRagRefreshIntervalHours,
-    getRagTopK,
-    isRagEnabled,
-} from "@/lib/ai/rag/config";
+import { getRagEmbeddingModel, getRagRefreshIntervalHours, isRagEnabled } from "@/lib/ai/rag/config";
+import { getRetrievalConfig } from "@/lib/ai/rag/retrieve";
 import { getRagIndexState } from "@/lib/ai/rag/state";
 import { getRagBindings } from "@/lib/ai/rag/vectorize";
 
@@ -48,8 +43,7 @@ export async function GET(request: NextRequest) {
             enabled: isRagEnabled(),
             bindingsAvailable: Boolean(bindings),
             embeddingModel: getRagEmbeddingModel(),
-            topK: getRagTopK(),
-            minScore: getRagMinScore(),
+            ...getRetrievalConfig(),
             intervalHours,
             due,
             nextRunAt,

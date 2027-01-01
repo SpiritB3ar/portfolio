@@ -10,6 +10,13 @@
 export const RAG_DEFAULT_EMBEDDING_MODEL = "@cf/baai/bge-m3";
 export const RAG_DEFAULT_TOP_K = 6;
 export const RAG_DEFAULT_MIN_SCORE = 0.35;
+/** Two-stage retrieval: Vectorize recalls a wider pool, then a cross-encoder
+ *  reranker re-scores (query, chunk) pairs before keeping the final top-K. */
+export const RAG_DEFAULT_RERANK_ENABLED = true;
+export const RAG_DEFAULT_RERANK_MODEL = "@cf/baai/bge-reranker-base";
+export const RAG_DEFAULT_RECALL_K = 15;
+/** Minimum sigmoid-normalized rerank relevance (0..1) kept for the prompt. */
+export const RAG_DEFAULT_RERANK_MIN_SCORE = 0.3;
 /** Weekly refresh for the daily cron tick. */
 export const RAG_DEFAULT_REFRESH_INTERVAL_HOURS = 168;
 /** Hard cap on the retrieved context injected into the system prompt. */
@@ -40,6 +47,29 @@ export function getRagTopK(): number {
 export function getRagMinScore(): number {
     const value = parseNumber(process.env.RAG_MIN_SCORE);
     if (value === null) return RAG_DEFAULT_MIN_SCORE;
+    return Math.min(1, Math.max(0, value));
+}
+
+export function isRagRerankEnabled(): boolean {
+    const raw = process.env.RAG_RERANK_ENABLED?.trim().toLowerCase();
+    if (!raw) return RAG_DEFAULT_RERANK_ENABLED;
+    return !["0", "false", "off", "no"].includes(raw);
+}
+
+export function getRagRerankModel(): string {
+    return process.env.RAG_RERANK_MODEL?.trim() || RAG_DEFAULT_RERANK_MODEL;
+}
+
+/** Candidate pool pulled from Vectorize before reranking (topK..50). */
+export function getRagRecallK(): number {
+    const value = parseNumber(process.env.RAG_RECALL_K);
+    const base = value === null ? RAG_DEFAULT_RECALL_K : Math.floor(value);
+    return Math.min(50, Math.max(getRagTopK(), base));
+}
+
+export function getRagRerankMinScore(): number {
+    const value = parseNumber(process.env.RAG_RERANK_MIN_SCORE);
+    if (value === null) return RAG_DEFAULT_RERANK_MIN_SCORE;
     return Math.min(1, Math.max(0, value));
 }
 

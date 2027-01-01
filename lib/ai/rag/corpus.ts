@@ -35,6 +35,8 @@ export interface RagChunk {
     docId: string;
     type: RagDocType;
     title: string;
+    /** Public slug of the source entity (project, experience, ...), if any. */
+    slug?: string;
     /** Header + body: what gets embedded AND stored in metadata for retrieval. */
     text: string;
 }
@@ -242,6 +244,7 @@ export function buildRagChunks(docs: readonly RagDocument[]): RagChunk[] {
                 docId: doc.id,
                 type: doc.type,
                 title: doc.title,
+                ...(doc.slug ? { slug: doc.slug } : {}),
                 text: `${header}\n${part}`,
             });
         });
