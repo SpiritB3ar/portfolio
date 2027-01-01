@@ -1,7 +1,12 @@
-import React from 'react'
-import { AboutType } from '../components/types/types'
+import type { Metadata } from 'next'
 import { getAboutParagraphs, getSkillCategories } from '@/lib/data'
-import AboutBody from '../components/AboutBody'
+import AboutBody from '@/components/about/AboutBody'
+
+export const metadata: Metadata = {
+  title: 'About',
+  description: 'Background, engineering experience, and technical skills across backend, cloud, frontend, and AI.',
+  alternates: { canonical: '/about' },
+}
 
 const About = async () => {
   const paragraphs = await getAboutParagraphs()

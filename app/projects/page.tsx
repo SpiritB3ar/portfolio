@@ -1,8 +1,14 @@
-import React from 'react'
-import ProjectCard from '../components/ProjectCard'
+import type { Metadata } from 'next'
+import ProjectCard from '@/components/projects/ProjectCard'
 import { getProjects } from '@/lib/data'
-import { ProjectsHeader } from '../components/ProjectsHeader'
-import { serverT } from '../lib/server-i18n'
+import { ProjectsHeader } from '@/components/projects/ProjectsHeader'
+import { serverT } from '@/lib/i18n/server-i18n'
+
+export const metadata: Metadata = {
+    title: 'Projects',
+    description: 'Selected software engineering projects across backend systems, cloud architecture, frontend, and AI.',
+    alternates: { canonical: '/projects' },
+}
 
 const Projects = async () => {
     const t = await serverT()

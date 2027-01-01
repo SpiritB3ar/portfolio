@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { fail, ok, serverError } from "@/lib/api";
+import { isAdminRequest } from "@/lib/admin-session";
 import { getRagEmbeddingModel, getRagRefreshIntervalHours, isRagEnabled } from "@/lib/ai/rag/config";
 import { getRetrievalConfig } from "@/lib/ai/rag/retrieve";
 import { getRagIndexState } from "@/lib/ai/rag/state";
@@ -13,9 +14,7 @@ const HOUR_MS = 60 * 60 * 1000;
  * Never returns the vector-id manifest or any secret.
  */
 export async function GET(request: NextRequest) {
-    const apiKey = request.headers.get("x-api-key");
-    const adminKey = process.env.ADMIN_API_KEY;
-    if (!adminKey || !apiKey || apiKey !== adminKey) {
+    if (!(await isAdminRequest(request))) {
         return fail(401, "Unauthorized");
     }
 

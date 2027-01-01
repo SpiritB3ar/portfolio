@@ -4,11 +4,11 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FolderTree } from 'lucide-react';
-import { fetchJSON } from '../../../lib/request-util';
-import { SkillCategoryType } from '../../components/types/types';
-import SkillCategoryForm from '../components/SkillCategoryForm';
-import DataTable from '@/app/components/dashboard/DataTable';
-import PageHeader from '../components/PageHeader';
+import { fetchJSON } from '@/lib/request-util';
+import { SkillCategoryType } from '@/types/portfolio';
+import SkillCategoryForm from '@/components/admin/forms/SkillCategoryForm';
+import DataTable from '@/components/admin/DataTable';
+import PageHeader from '@/components/admin/AdminPageHeader';
 
 const fetchSkillCategories = async (): Promise<SkillCategoryType[]> => {
   const data = await fetchJSON<SkillCategoryType[]>("/api/skill-categories");
@@ -46,6 +46,7 @@ const SkillCategoriesAdmin = () => {
         FormComponent={SkillCategoryForm}
         onDataUpdate={refetch}
         loading={isPending}
+        error={isError ? error : null}
       />
     </div>
   );

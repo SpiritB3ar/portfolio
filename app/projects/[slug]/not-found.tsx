@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { serverT } from "../../lib/server-i18n";
+import { serverT } from "@/lib/i18n/server-i18n";
 
 export default async function ProjectNotFound() {
     const t = await serverT();

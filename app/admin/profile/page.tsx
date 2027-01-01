@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { User, Save, Loader2 } from 'lucide-react';
+import { User, Save, Loader2, AlertCircle, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Card,
@@ -18,9 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import ImageUpload from "@/app/components/ui/image-upload";
-import FileUpload from "@/app/components/ui/file-upload";
-import { getAdminApiKey } from "@/lib/admin-auth";
+import ImageUpload from "@/components/ui/image-upload";
+import FileUpload from "@/components/ui/file-upload";
 
 // Validation schema
 const profileSchema = z.object({
@@ -37,7 +36,7 @@ const ProfilePage = () => {
   const queryClient = useQueryClient();
 
   // Fetch user details
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['user-details'],
     queryFn: async () => {
       const res = await fetch('/api/user-details');
@@ -88,7 +87,6 @@ const ProfilePage = () => {
         method: profile?.id ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': getAdminApiKey(),
         },
         body: JSON.stringify(data),
       });
@@ -116,6 +114,29 @@ const ProfilePage = () => {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 animate-spin text-brand-green" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-col items-start justify-between gap-4 rounded-xl border border-destructive/30 bg-destructive/5 p-6 max-w-4xl sm:flex-row sm:items-center"
+      >
+        <div className="flex items-start gap-3">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+          <div>
+            <p className="text-sm font-semibold text-foreground">Could not load profile settings</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {error instanceof Error ? error.message : 'Failed to fetch profile'}
+            </p>
+          </div>
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={() => refetch()} className="gap-1.5 shrink-0">
+          <RotateCcw className="h-3.5 w-3.5" />
+          Retry
+        </Button>
       </div>
     );
   }

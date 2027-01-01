@@ -4,11 +4,11 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { GraduationCap } from 'lucide-react';
-import { fetchJSON } from '../../../lib/request-util';
-import { EducationType } from '../../components/types/types';
-import EducationForm from '../components/EducationForm';
-import DataTable from '@/app/components/dashboard/DataTable';
-import PageHeader from '../components/PageHeader';
+import { fetchJSON } from '@/lib/request-util';
+import { EducationType } from '@/types/portfolio';
+import EducationForm from '@/components/admin/forms/EducationForm';
+import DataTable from '@/components/admin/DataTable';
+import PageHeader from '@/components/admin/AdminPageHeader';
 
 const fetchEducations = async (): Promise<EducationType[]> => {
   const data = await fetchJSON<EducationType[]>("/api/educations");
@@ -40,7 +40,7 @@ const educationColumns: ColumnDef<EducationType, any>[] = [
 ];
 
 const EducationsAdmin = () => {
-  const { isPending, data: educations, refetch } = useQuery({
+  const { isPending, isError, error, data: educations, refetch } = useQuery({
     queryKey: ['educations'],
     queryFn: fetchEducations,
   });
@@ -56,6 +56,7 @@ const EducationsAdmin = () => {
         FormComponent={EducationForm}
         onDataUpdate={refetch}
         loading={isPending}
+        error={isError ? error : null}
       />
     </div>
   );

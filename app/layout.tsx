@@ -1,10 +1,10 @@
 import { cookies, headers } from 'next/headers';
-import { LanguageProvider } from "./providers/LanguageProvider";
-import { ClientLayout } from "./providers/ClientLayout";
-import { ThemeProvider } from "./providers/ThemeProvider";
-import TanstackProvider from "./providers/tanstack.provider";
-import { Locale } from "./lib/dictionary";
-import MainLayout from "./components/MainLayout";
+import { LanguageProvider } from "@/providers/LanguageProvider";
+import { ClientLayout } from "@/providers/ClientLayout";
+import { ThemeProvider } from "@/providers/ThemeProvider";
+import TanstackProvider from "@/providers/TanstackProvider";
+import { Locale } from "@/lib/i18n/dictionary";
+import MainLayout from "@/components/layout/MainLayout";
 import { getHomeData, getSocialLinks } from "@/lib/data";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -29,7 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const image = home?.userImage;
   return {
     metadataBase: new URL(SITE_URL),
-    title: "dranzr",
+    title: {
+      default: "dranzr",
+      template: "%s | dranzr",
+    },
     description: SITE_DESCRIPTION,
     alternates: { canonical: "/" },
     openGraph: {
@@ -72,7 +75,11 @@ export default async function RootLayout({
   }
 
   // Structured data for SEO: Person entity with real profile data.
-  const [homeData, socialLinks] = await Promise.all([getHomeData(), getSocialLinks()]);
+  // Never let a transient DB hiccup take down the entire root layout.
+  const [homeData, socialLinks] = await Promise.all([
+    getHomeData().catch(() => null),
+    getSocialLinks().catch(() => []),
+  ]);
   const jobTitle = homeData?.welcomeNote?.split('|')[0]?.trim() || 'Software Engineer';
   const jsonLd = {
     "@context": "https://schema.org",

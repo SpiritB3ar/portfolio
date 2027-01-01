@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import db from "@/lib/db";
 import { attachTools, normalizeMetrics, withId } from "@/lib/mongo-util";
 import { generateSlug } from "@/lib/slug-util";
-import { ok, fail, serverError, parseBody } from "@/lib/api";
+import { ok, fail, serverError, parseBody, invalidatePortfolioCaches } from "@/lib/api";
 import { projectSchema, toList } from "@/lib/validators";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -61,6 +61,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
               )
             : [];
 
+        invalidatePortfolioCaches(["/", "/projects", `/projects/${slug}`, `/projects/${updated.slug}`]);
         return ok({ ...withId(updated), metrics: normalizeMetrics(updatedMetrics) });
     } catch (error) {
         return serverError(error, "Failed to update project");
@@ -77,6 +78,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         // orphan in the collection.
         await db.orm.ProjectMetric.where({ projectId: project._id }).deleteAndCount();
         await db.orm.Project.where({ slug: slug }).delete();
+        invalidatePortfolioCaches(["/", "/projects", `/projects/${slug}`]);
         return ok({ message: "Project deleted successfully" });
     } catch (error) {
         return serverError(error, "Failed to delete project");

@@ -1,10 +1,8 @@
 import { NextRequest } from "next/server";
 import db from "@/lib/db";
-import { withId } from "@/lib/mongo-util";
-import { ok, fail, serverError, parseBody } from "@/lib/api";
+import { isObjectId, withId } from "@/lib/mongo-util";
+import { ok, fail, serverError, parseBody, invalidatePortfolioCaches } from "@/lib/api";
 import { socialLinkSchema } from "@/lib/validators";
-
-const isObjectId = (value: string) => /^[0-9a-fA-F]{24}$/.test(value);
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -40,6 +38,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             icon: data.icon,
         });
         if (!updated) return fail(404, "Social link not found");
+        invalidatePortfolioCaches(["/", "/about"]);
         return ok(withId(updated));
     } catch (error) {
         return serverError(error, "Failed to update social link");
@@ -54,6 +53,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         if (!link) return fail(404, "Social link not found");
 
         await db.orm.UserSocialLinks.where({ _id: id }).delete();
+        invalidatePortfolioCaches(["/", "/about"]);
         return ok({ message: "Social link deleted successfully" });
     } catch (error) {
         return serverError(error, "Failed to delete social link");

@@ -4,12 +4,12 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Briefcase } from 'lucide-react';
-import { fetchJSON } from '../../../lib/request-util';
-import { formatTableDate } from '../../../lib/date-utils';
-import DataTable from '@/app/components/dashboard/DataTable';
-import { ExperienceType } from '../../components/types/types';
-import ExperienceForm from '../components/ExperienceForm';
-import PageHeader from '../components/PageHeader';
+import { fetchJSON } from '@/lib/request-util';
+import { formatTableDate } from '@/lib/date-utils';
+import DataTable from '@/components/admin/DataTable';
+import { ExperienceType } from '@/types/portfolio';
+import ExperienceForm from '@/components/admin/forms/ExperienceForm';
+import PageHeader from '@/components/admin/AdminPageHeader';
 
 const fetchExperiences = async (): Promise<ExperienceType[]> => {
   const data = await fetchJSON<ExperienceType[]>("/api/experiences");
@@ -51,6 +51,7 @@ const ExperiencesAdmin = () => {
         FormComponent={ExperienceForm}
         onDataUpdate={refetch}
         loading={isPending}
+        error={isError ? error : null}
       />
     </div>
   );

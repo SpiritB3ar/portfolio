@@ -1,9 +1,9 @@
-import BodyContent from "./components/BodyContent";
+import BodyContent from "@/components/home/BodyContent";
 import { getHomeData, getSocialLinks, getProjects, getAboutParagraphs } from "@/lib/data";
-import { FeaturedProjects } from "./components/FeaturedProjects";
-import { TechMarquee } from "./components/home/TechMarquee";
-import { AboutTeaser } from "./components/home/AboutTeaser";
-import { ContactCTA } from "./components/home/ContactCTA";
+import { FeaturedProjects } from "@/components/home/FeaturedProjects";
+import { TechMarquee } from "@/components/home/TechMarquee";
+import { AboutTeaser } from "@/components/home/AboutTeaser";
+import { ContactCTA } from "@/components/home/ContactCTA";
 
 export default async function Home() {
   const homeData = await getHomeData();

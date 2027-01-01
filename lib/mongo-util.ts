@@ -28,6 +28,9 @@ export function withIds<T extends { _id: string }>(docs: readonly T[]): Array<Pu
 
 type ProjectLike = { _id: string; toolIDs: readonly string[] };
 
+/** True for a 24-character hex MongoDB ObjectId string. */
+export const isObjectId = (value: string): boolean => /^[0-9a-fA-F]{24}$/.test(value);
+
 type RawMetric = { _id: string; value: string; label: string; order: number };
 
 /** Normalize ProjectMetric rows (`_id` → `id`, sorted by `order` ascending). */
@@ -37,8 +40,18 @@ export function normalizeMetrics(metrics: readonly RawMetric[] | undefined) {
         .map(({ _id, value, label, order }) => ({ id: _id, value, label, order }));
 }
 
+type ProjectToolDoc = PublicDoc<
+    Awaited<ReturnType<typeof db.orm.ProjectTool.all>>[number]
+>;
+
 /** App-level join for Project ↔ ProjectTool (v8 PSL has no array M2M). */
 export async function attachTools<P extends ProjectLike>(projects: readonly P[]) {
+    if (!projects.some((p) => p.toolIDs.length > 0)) {
+        return projects.map((p) => ({
+            ...withId(p),
+            tools: [] as ProjectToolDoc[],
+        }));
+    }
     const tools = await db.orm.ProjectTool.all();
     const byId = new Map(tools.map((t) => [t._id, t] as const));
     return projects.map((p) => ({

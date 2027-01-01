@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import { getDictionary, Locale } from "./lib/dictionary";
+import { getDictionary, Locale } from "@/lib/i18n/dictionary";
 
 const resolveLocale = async (): Promise<Locale> => {
     const localeCookie = (await cookies()).get("NEXT_LOCALE")?.value;

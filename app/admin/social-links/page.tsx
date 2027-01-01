@@ -4,12 +4,12 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Share2, Globe } from 'lucide-react';
-import { fetchJSON } from '../../../lib/request-util';
-import DataTable from '@/app/components/dashboard/DataTable';
-import { SocialLinkType } from '../../components/types/types';
-import { iconMap } from '../../components/SocialLink';
-import SocialLinkForm from '../components/SocialLinkForm';
-import PageHeader from '../components/PageHeader';
+import { fetchJSON } from '@/lib/request-util';
+import DataTable from '@/components/admin/DataTable';
+import { SocialLinkType } from '@/types/portfolio';
+import { iconMap } from '@/components/about/SocialLink';
+import SocialLinkForm from '@/components/admin/forms/SocialLinkForm';
+import PageHeader from '@/components/admin/AdminPageHeader';
 
 type SocialLinkRow = SocialLinkType & { id: string };
 
@@ -38,7 +38,7 @@ const socialLinkColumns: ColumnDef<SocialLinkRow, any>[] = [
 ];
 
 const SocialLinksAdmin = () => {
-  const { isPending, data: links, refetch } = useQuery({
+  const { isPending, isError, error, data: links, refetch } = useQuery({
     queryKey: ['social-links'],
     queryFn: fetchSocialLinks,
   });
@@ -54,6 +54,7 @@ const SocialLinksAdmin = () => {
         FormComponent={SocialLinkForm}
         onDataUpdate={refetch}
         loading={isPending}
+        error={isError ? error : null}
       />
     </div>
   );

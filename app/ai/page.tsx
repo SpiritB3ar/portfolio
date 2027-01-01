@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import { getSkillCategories } from '@/lib/data';
-import { AiHeader } from './AiHeader';
-import { AiDemo } from './AiDemo';
-import { AiHow } from './AiHow';
-import { AiStack } from './AiStack';
+import { AiHeader } from '@/components/ai/AiHeader';
+import { AiDemo } from '@/components/ai/AiDemo';
+import { AiHow } from '@/components/ai/AiHow';
+import { AiStack } from '@/components/ai/AiStack';
+
+export const metadata: Metadata = {
+    title: 'AI Engineering',
+    description: 'Production AI architecture powering this portfolio: RAG with Cloudflare Vectorize, Workers AI, and guardrails.',
+    alternates: { canonical: '/ai' },
+};
 
 const AI_CATEGORY_SLUG = 'ai-machine-learning';
 

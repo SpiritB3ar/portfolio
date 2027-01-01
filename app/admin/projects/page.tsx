@@ -4,12 +4,12 @@ import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FolderKanban, Code2, Tag } from 'lucide-react';
-import DataTable from '../../components/dashboard/DataTable';
-import { ProjectType } from '../../../app/components/types/types';
-import { fetchJSON } from '../../../lib/request-util';
-import ProjectForm from '../../admin/components/ProjectForm';
-import PageHeader from '../components/PageHeader';
-import StatsCard from '../../components/ui/stats-card';
+import DataTable from '@/components/admin/DataTable';
+import { ProjectType } from '@/types/portfolio';
+import { fetchJSON } from '@/lib/request-util';
+import ProjectForm from '@/components/admin/forms/ProjectForm';
+import PageHeader from '@/components/admin/AdminPageHeader';
+import StatsCard from '@/components/admin/StatsCard';
 
 const fetchProjects = async (): Promise<ProjectType[] | []> => {
   const data = await fetchJSON<ProjectType[]>("/api/projects");
@@ -60,6 +60,7 @@ const ProjectsAdmin = () => {
         FormComponent={ProjectForm}
         onDataUpdate={refetch}
         loading={isPending}
+        error={isError ? error : null}
       />
     </div>
   );

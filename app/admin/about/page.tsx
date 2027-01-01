@@ -4,11 +4,11 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { type ColumnDef } from '@tanstack/react-table';
 import { UserRound } from 'lucide-react';
-import { fetchJSON } from '../../../lib/request-util';
-import DataTable from '@/app/components/dashboard/DataTable';
-import { AboutType } from '../../components/types/types';
-import AboutForm from '../components/AboutForm';
-import PageHeader from '../components/PageHeader';
+import { fetchJSON } from '@/lib/request-util';
+import DataTable from '@/components/admin/DataTable';
+import { AboutType } from '@/types/portfolio';
+import AboutForm from '@/components/admin/forms/AboutForm';
+import PageHeader from '@/components/admin/AdminPageHeader';
 
 type AboutRow = AboutType & { id: string };
 
@@ -29,7 +29,7 @@ const aboutColumns: ColumnDef<AboutRow, any>[] = [
 ];
 
 const AboutAdmin = () => {
-  const { isPending, data: paragraphs, refetch } = useQuery({
+  const { isPending, isError, error, data: paragraphs, refetch } = useQuery({
     queryKey: ['about'],
     queryFn: fetchAbout,
   });
@@ -45,6 +45,7 @@ const AboutAdmin = () => {
         FormComponent={AboutForm}
         onDataUpdate={refetch}
         loading={isPending}
+        error={isError ? error : null}
       />
     </div>
   );

@@ -86,8 +86,12 @@ typings/
 # AI agent tooling (generated per-machine, not project code)
 .agents/
 .claude/skills/
+.claude/settings.local.json
 .cursor/
 .devin/
+.omc/
+.opencode/
+.playwright-mcp/
 
 # Nuxt.js build / generate output
 .nuxt

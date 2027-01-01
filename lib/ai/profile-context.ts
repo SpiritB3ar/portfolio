@@ -1,5 +1,5 @@
-import { buildRagDocuments, renderStaticContext } from "./rag/corpus";
-import { retrieveProfileContext } from "./rag/retrieve";
+import { buildRagDocuments, renderStaticContext } from "@/lib/ai/rag/corpus";
+import { retrieveProfileContext } from "@/lib/ai/rag/retrieve";
 import type { AssistantLang, ChatMessage } from "./types";
 
 /**
@@ -28,6 +28,11 @@ const SITE_MAP = [
 ].join("\n");
 
 let cache: { at: number; context: string } | null = null;
+
+/** Clears the in-memory static profile snapshot (called after admin writes). */
+export function invalidateProfileContextCache(): void {
+    cache = null;
+}
 
 const truncate = (s: string) => (s.length > MAX_CHARS ? s.slice(0, MAX_CHARS) + "\n…(truncated)" : s);
 

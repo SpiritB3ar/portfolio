@@ -1,10 +1,17 @@
-import ExperienceTimeline from '../components/ExperienceTimeline'
-import EducationTimeline from '../components/EducationTimeline'
-import { ExperiencePathProps } from '../components/ExperienceTimeline'
+import type { Metadata } from 'next'
+import ExperienceTimeline from '@/components/experience/ExperienceTimeline'
+import EducationTimeline from '@/components/experience/EducationTimeline'
+import { ExperiencePathProps } from '@/components/experience/ExperienceTimeline'
 import { getExperiences, getEducations } from '@/lib/data'
-import { ExperienceTitle } from '../components/ExperienceTitle'
-import { CollapsibleSection } from '../components/CollapsibleSection'
-import { serverT } from '../lib/server-i18n'
+import { ExperienceTitle } from '@/components/experience/ExperienceTitle'
+import { CollapsibleSection } from '@/components/layout/CollapsibleSection'
+import { serverT } from '@/lib/i18n/server-i18n'
+
+export const metadata: Metadata = {
+    title: 'Experience',
+    description: 'Professional engineering journey, work history, and academic background.',
+    alternates: { canonical: '/experience' },
+}
 
 const Experience = async () => {
     const t = await serverT()

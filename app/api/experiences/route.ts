@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import db from "@/lib/db";
 import { withIds, withId } from "@/lib/mongo-util";
 import { generateSlug } from "@/lib/slug-util";
-import { ok, created, fail, serverError, parseBody } from "@/lib/api";
+import { ok, created, fail, serverError, parseBody, invalidatePortfolioCaches } from "@/lib/api";
 import { experienceSchema, toList } from "@/lib/validators";
 
 export async function GET(request: NextRequest) {
@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
             endDate: data.endDate ?? null,
             technologies: toList(data.technologies),
         });
+        invalidatePortfolioCaches(["/", "/experience"]);
         return created(withId(newExperience));
     } catch (error) {
         return serverError(error, "Failed to create experience");

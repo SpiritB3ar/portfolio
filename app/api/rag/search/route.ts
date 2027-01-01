@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { fail, ok, serverError } from "@/lib/api";
+import { isAdminRequest } from "@/lib/admin-session";
 import {
     formatRetrievedContext,
     getRetrievalConfig,
@@ -17,9 +18,7 @@ import { getRagBindings } from "@/lib/ai/rag/vectorize";
  * texts, only metadata and a short preview.
  */
 export async function GET(request: NextRequest) {
-    const apiKey = request.headers.get("x-api-key");
-    const adminKey = process.env.ADMIN_API_KEY;
-    if (!adminKey || !apiKey || apiKey !== adminKey) {
+    if (!(await isAdminRequest(request))) {
         return fail(401, "Unauthorized");
     }
 

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ZodSchema } from "zod";
+import { invalidateProfileContextCache } from "./ai/profile-context";
+import { clearReplyCache } from "./ai/reply-cache";
 
 /**
  * Shared API response helpers — the single, consistent contract for every
@@ -9,6 +12,22 @@ import { ZodSchema } from "zod";
  * `{ message }` with the correct status code — the raw `error`/exception is
  * NEVER sent to the client (only `console.error`'d server-side).
  */
+
+/**
+ * Busts in-memory AI profile/reply caches and revalidates affected public
+ * routes after an admin write so updates show up immediately.
+ */
+export function invalidatePortfolioCaches(paths: readonly string[] = []): void {
+    invalidateProfileContextCache();
+    clearReplyCache();
+    for (const p of paths) {
+        try {
+            revalidatePath(p);
+        } catch {
+            // Safe no-op outside Next request context (e.g. scripts/tests).
+        }
+    }
+}
 
 /** 200 OK with a JSON body. */
 export const ok = <T>(data: T) => NextResponse.json(data);

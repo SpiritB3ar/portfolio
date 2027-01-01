@@ -57,6 +57,7 @@ const LLAMA_GUARD_MODEL = "@cf/meta/llama-guard-3-8b";
 
 /** Internal routes allowed in assistant markdown links (matches RecruiterChat). */
 const ALLOWED_INTERNAL_ROUTES = new Set(["/", "/about", "/experience", "/projects", "/ai"]);
+const PROJECT_DETAIL_ROUTE_RE = /^\/projects\/[a-z0-9-]+$/;
 
 /** Enabled by default; set GUARDRAILS_ENABLED=false to bypass. */
 export function isGuardrailsEnabled(): boolean {
@@ -301,7 +302,9 @@ function sanitizeOutputText(raw: string): { text: string; changed: boolean } {
         if (href.startsWith("/") && !href.startsWith("//")) {
             const [path] = href.split(/[?#]/);
             const normalized = path.replace(/\/+$/, "").toLowerCase() || "/";
-            return ALLOWED_INTERNAL_ROUTES.has(normalized) ? full : label;
+            return ALLOWED_INTERNAL_ROUTES.has(normalized) || PROJECT_DETAIL_ROUTE_RE.test(normalized)
+                ? full
+                : label;
         }
         return full;
     });

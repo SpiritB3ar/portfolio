@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import db from "@/lib/db";
 import { withId } from "@/lib/mongo-util";
 import { generateSlug } from "@/lib/slug-util";
-import { ok, fail, serverError, parseBody } from "@/lib/api";
+import { ok, fail, serverError, parseBody, invalidatePortfolioCaches } from "@/lib/api";
 import { experienceSchema, toList } from "@/lib/validators";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -42,6 +42,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             technologies: toList(data.technologies),
         });
         if (!updated) return fail(404, "Experience not found");
+        invalidatePortfolioCaches(["/", "/experience"]);
         return ok(withId(updated));
     } catch (error) {
         return serverError(error, "Failed to update experience");
@@ -56,6 +57,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
         await db.orm.ExperienceInput.where({ experienceId: experience._id }).deleteAndCount();
         await db.orm.Experience.where({ slug: slug }).delete();
+        invalidatePortfolioCaches(["/", "/experience"]);
         return ok({ message: "Experience deleted successfully" });
     } catch (error) {
         return serverError(error, "Failed to delete experience");

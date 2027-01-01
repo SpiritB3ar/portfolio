@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import db from "@/lib/db";
 import { withId } from "@/lib/mongo-util";
-import { ok, created, fail, serverError, parseBody } from "@/lib/api";
+import { ok, created, fail, serverError, parseBody, invalidatePortfolioCaches } from "@/lib/api";
 import { userDetailSchema } from "@/lib/validators";
 
 export async function GET() {
@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
             cvFile: data.cvFile ?? null,
             userImage: data.userImage,
         });
+        invalidatePortfolioCaches(["/", "/about"]);
         return created(withId(userDetail));
     } catch (error) {
         return serverError(error, "Failed to create user detail");
@@ -54,6 +55,7 @@ export async function PUT(request: NextRequest) {
             userImage: data.userImage,
         });
         if (!userDetail) return fail(404, "User detail not found. Create one first.");
+        invalidatePortfolioCaches(["/", "/about"]);
         return ok(withId(userDetail));
     } catch (error) {
         return serverError(error, "Failed to update user detail");

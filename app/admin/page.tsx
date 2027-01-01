@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchJSON } from "@/lib/request-util";
-import { ProjectType, ExperienceType } from "../components/types/types";
+import { ProjectType, ExperienceType } from "@/types/portfolio";
 import {
   ChartContainer,
   ChartTooltip,

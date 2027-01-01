@@ -66,3 +66,8 @@ export function setCachedReply(key: string, reply: string, model: string): void 
     }
     store.set(key, { reply, model, at: Date.now() });
 }
+
+/** Clears cached fallback replies (called after admin writes). */
+export function clearReplyCache(): void {
+    store.clear();
+}

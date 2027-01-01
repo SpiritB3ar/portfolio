@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import db from "@/lib/db";
 import { attachTools, normalizeMetrics, withId } from "@/lib/mongo-util";
 import { generateSlug } from "@/lib/slug-util";
-import { ok, created, fail, serverError, parseBody } from "@/lib/api";
+import { ok, created, fail, serverError, parseBody, invalidatePortfolioCaches } from "@/lib/api";
 import { projectSchema, toList } from "@/lib/validators";
 
 export async function GET(request: NextRequest) {
@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
               )
             : [];
 
+        invalidatePortfolioCaches(["/", "/projects", `/projects/${newProject.slug}`]);
         return created({ ...withId(newProject), metrics: normalizeMetrics(createdMetrics) });
     } catch (error) {
         return serverError(error, "Failed to create project");
