@@ -8,5 +8,8 @@ const resolveLocale = async (): Promise<Locale> => {
     return acceptLang.startsWith("es") ? "es" : "en";
 };
 
+/** Server-side locale for async pages (App Router RSC). */
+export const serverLang = async (): Promise<Locale> => resolveLocale();
+
 /** Server-side dictionary for async pages (App Router RSC). */
 export const serverT = async () => getDictionary(await resolveLocale());

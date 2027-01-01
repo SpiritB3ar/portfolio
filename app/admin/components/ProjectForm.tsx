@@ -2,9 +2,11 @@
 
 import React, { forwardRef, useEffect, useImperativeHandle } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { SubmitHandler, useFieldArray, useForm } from "react-hook-form";
+import { Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Form,
   FormControl,
@@ -24,6 +26,11 @@ type ProjectFormProps = {
   onSubmit: (data: ProjectFormData) => void;
 };
 
+const projectMetricSchema = z.object({
+  value: z.string().trim().min(1, "Value is required").max(12, "Max 12 characters"),
+  label: z.string().trim().min(1, "Label is required").max(40, "Max 40 characters"),
+});
+
 const projectFormDataSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, "Title is required"),
@@ -35,6 +42,7 @@ const projectFormDataSchema = z.object({
   category: z.string().min(1, "Category is required"),
   technologies: z.string().min(1, "Technologies are required (comma-separated)"),
   publishedAt: z.date().optional().nullable(),
+  metrics: z.array(projectMetricSchema).max(4, "Max 4 metrics").optional(),
 });
 
 export type ProjectFormData = z.infer<typeof projectFormDataSchema>;
@@ -59,11 +67,17 @@ const ProjectForm = forwardRef<
       category: "",
       technologies: "",
       publishedAt: null,
+      metrics: [],
       id: undefined,
     },
   });
 
   const { handleSubmit, trigger, control, reset, formState: { isValid, isSubmitting, errors }, getValues } = form;
+
+  const { fields: metricFields, append: appendMetric, remove: removeMetric } = useFieldArray({
+    control,
+    name: "metrics",
+  });
 
   useImperativeHandle(ref, () => ({
     submitForm: handleSubmit(onSubmit),
@@ -75,6 +89,9 @@ const ProjectForm = forwardRef<
         ...initialData,
         publishedAt: initialData.publishedAt ? new Date(initialData.publishedAt) : null,
         technologies: Array.isArray(initialData.technologies) ? initialData.technologies.join(', ') : initialData.technologies || "",
+        metrics: Array.isArray(initialData.metrics)
+          ? initialData.metrics.map((metric) => ({ value: metric.value, label: metric.label }))
+          : [],
       };
       reset(convertedData);
       trigger();
@@ -218,6 +235,65 @@ const ProjectForm = forwardRef<
             />
           )}
         />
+
+        {/* Metrics (optional, max 4) */}
+        <div className="space-y-2">
+          <Label>Metrics</Label>
+          {metricFields.map((metric, index) => (
+            <div key={metric.id} className="flex items-end gap-2">
+              <FormField
+                control={control}
+                name={`metrics.${index}.value`}
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormControl>
+                      <Input placeholder="e.g. 40k" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={control}
+                name={`metrics.${index}.label`}
+                render={({ field }) => (
+                  <FormItem className="flex-[2]">
+                    <FormControl>
+                      <Input placeholder="e.g. Monthly active users" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => removeMetric(index)}
+                aria-label={`Remove metric ${index + 1}`}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+          {metricFields.length < 4 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => appendMetric({ value: "", label: "" })}
+              className="gap-2"
+            >
+              <Plus className="h-4 w-4" />
+              Add metric
+            </Button>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Optional. Key results shown as a band on the project page (max 4).
+          </p>
+        </div>
+
         <Button
           type="submit"
           className={`bg-blue-500 text-white px-4 py-2 rounded ${isSubmitting ? "opacity-50" : ""}`}

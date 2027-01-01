@@ -1,11 +1,12 @@
 "use client"
 import { useState } from "react";
-import { ExternalLink, Code2, X, Calendar, Folder } from "lucide-react";
+import { Code2, X, Calendar, Folder } from "lucide-react";
 import { GithubIcon } from "./BrandIcons";
 import { ProjectType } from "./types/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMountedReducedMotion } from "@/app/lib/use-mounted-reduced-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { useLanguage } from "../providers/LanguageProvider";
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
@@ -17,8 +18,8 @@ const ProjectCard = ({ project, index = 0, isNew = false, featured = false }: { 
 
     const cover = project.cover || project.coverImage || "";
     const description = project.about || project.description || "";
-    const href = project.link || project.liveUrl || "#";
-    const isExternal = /^https?:\/\//.test(href);
+    // Cards always open the project's detail page; repo/live live there too.
+    const detailHref = `/projects/${project.slug}`;
     const allTechs = [
         ...((project.tools || []).map((tool) => tool?.name) ?? []),
         ...(project.technologies || []),
@@ -46,14 +47,18 @@ const ProjectCard = ({ project, index = 0, isNew = false, featured = false }: { 
                         alt={project.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
                     />
                 )}
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
 
+                {/* Clickable cover → detail page. Decorative duplicate of the title
+                    link below (hidden from AT and the tab order). */}
+                <Link href={detailHref} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />
+
                 {/* Top badges */}
-                <div className="absolute top-4 left-4 flex items-center gap-2">
+                <div className="absolute top-4 left-4 z-0 flex items-center gap-2">
                     {isNew && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-brand-green px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white dark:text-background">
                             {t.projects.newBadge}
@@ -78,7 +83,7 @@ const ProjectCard = ({ project, index = 0, isNew = false, featured = false }: { 
                     <button
                         onClick={(e) => { e.preventDefault(); setShowTool(!showTool); }}
                         aria-label={t.projects.technologies}
-                        className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors duration-200 hover:border-brand-green hover:bg-brand-green hover:text-white dark:hover:text-background pressable active:scale-90"
+                        className="absolute top-4 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white transition-colors duration-200 hover:border-brand-green hover:bg-brand-green hover:text-white dark:hover:text-background pressable active:scale-90"
                     >
                         <Code2 className="h-4 w-4" />
                     </button>
@@ -87,12 +92,14 @@ const ProjectCard = ({ project, index = 0, isNew = false, featured = false }: { 
 
             {/* Content */}
             <div className={featured ? "flex flex-col justify-center p-6 sm:p-8 md:p-10" : "p-5 sm:p-6"}>
-                {/* Title + links */}
+                {/* Title + repo */}
                 <div className="flex items-start justify-between gap-3 mb-3">
                     <h3 className={`font-bold text-foreground font-poiret leading-tight group-hover:text-brand-green transition-colors duration-300 ${
                         featured ? "text-2xl sm:text-3xl" : "text-xl"
                     }`}>
-                        {project.title}
+                        <Link href={detailHref} className="focus-ring">
+                            {project.title}
+                        </Link>
                     </h3>
                     <div className="flex items-center gap-1.5 shrink-0">
                         {project.githubUrl && (
@@ -100,23 +107,10 @@ const ProjectCard = ({ project, index = 0, isNew = false, featured = false }: { 
                                 href={project.githubUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors duration-200 hover:border-brand-green hover:text-brand-green hover:bg-brand-green/10 pressable active:scale-90"
+                                className="focus-ring flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors duration-200 hover:border-brand-green hover:text-brand-green hover:bg-brand-green/10 pressable active:scale-90"
                                 aria-label="GitHub"
                             >
                                 <GithubIcon className="h-4 w-4" />
-                            </a>
-                        )}
-                        {href !== "#" && (
-                            <a
-                                href={href}
-                                target={isExternal ? "_blank" : undefined}
-                                rel={isExternal ? "noreferrer" : undefined}
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors duration-200 hover:border-brand-green hover:text-brand-green hover:bg-brand-green/10 pressable active:scale-90"
-                                aria-label={t.common.viewProject}
-                            >
-                                <ExternalLink className="h-4 w-4" />
                             </a>
                         )}
                     </div>
@@ -157,7 +151,7 @@ const ProjectCard = ({ project, index = 0, isNew = false, featured = false }: { 
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: "100%" }}
                         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-br from-brand-green to-brand-medium p-8"
+                        className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-gradient-to-br from-brand-green to-brand-medium p-8"
                     >
                         <button
                             onClick={() => setShowTool(false)}

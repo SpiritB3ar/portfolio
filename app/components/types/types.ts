@@ -38,6 +38,13 @@ interface ExperienceInput {
 }
 
 
+export interface ProjectMetricType {
+    id: string
+    value: string
+    label: string
+    order: number
+}
+
 export interface ProjectType {
     id: string
     tools: { name: string }[]
@@ -45,6 +52,7 @@ export interface ProjectType {
     title: string
     about?: string | null
     description?: string | null
+    content?: string | null
     cover: string | null
     coverImage?: string
     link: string | null
@@ -53,6 +61,7 @@ export interface ProjectType {
     category?: string | null
     slug: string
     publishedAt?: Date | null
+    metrics?: ProjectMetricType[]
 }
 
 export type SkillCategoryType = {

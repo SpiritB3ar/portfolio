@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import db from "@/lib/db";
-import { attachTools, withId } from "@/lib/mongo-util";
+import { attachTools, normalizeMetrics, withId } from "@/lib/mongo-util";
 import { generateSlug } from "@/lib/slug-util";
 import { ok, fail, serverError, parseBody } from "@/lib/api";
 import { projectSchema, toList } from "@/lib/validators";
@@ -8,10 +8,10 @@ import { projectSchema, toList } from "@/lib/validators";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     try {
-        const project = await db.orm.Project.where({ slug: slug }).first();
+        const project = await db.orm.Project.include("metrics").where({ slug: slug }).first();
         if (!project) return fail(404, "Project not found");
         const [withTools] = await attachTools([project]);
-        return ok(withTools);
+        return ok({ ...withTools, metrics: normalizeMetrics(withTools.metrics) });
     } catch (error) {
         return serverError(error, "Failed to fetch project");
     }
@@ -46,7 +46,22 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             publishedAt: data.publishedAt,
         });
         if (!updated) return fail(404, "Project not found");
-        return ok(withId(updated));
+
+        // Replace metrics (Mongo has no multi-doc transaction here, so the
+        // delete-then-insert window is documented as non-atomic).
+        await db.orm.ProjectMetric.where({ projectId: updated._id }).deleteAndCount();
+        const updatedMetrics = data.metrics?.length
+            ? await db.orm.ProjectMetric.createAll(
+                  data.metrics.map((metric, index) => ({
+                      value: metric.value,
+                      label: metric.label,
+                      order: index,
+                      projectId: updated._id,
+                  }))
+              )
+            : [];
+
+        return ok({ ...withId(updated), metrics: normalizeMetrics(updatedMetrics) });
     } catch (error) {
         return serverError(error, "Failed to update project");
     }
@@ -58,6 +73,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         const project = await db.orm.Project.where({ slug: slug }).first();
         if (!project) return fail(404, "Project not found");
 
+        // Children first (same pattern as experiences/[slug]) so metrics never
+        // orphan in the collection.
+        await db.orm.ProjectMetric.where({ projectId: project._id }).deleteAndCount();
         await db.orm.Project.where({ slug: slug }).delete();
         return ok({ message: "Project deleted successfully" });
     } catch (error) {

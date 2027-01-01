@@ -1,5 +1,5 @@
 import db from "./db";
-import { attachTools, withId, withIds } from "./mongo-util";
+import { attachTools, normalizeMetrics, withId, withIds } from "./mongo-util";
 
 export const getHomeData = async () => {
     const row = (await db.orm.UserDetail.all()).at(0) ?? null;
@@ -9,8 +9,27 @@ export const getHomeData = async () => {
 export const getSocialLinks = async () => withIds(await db.orm.UserSocialLinks.all());
 
 export const getProjects = async () => {
+    const projects = await db.orm.Project.include("metrics").orderBy({ publishedAt: -1 }).all();
+    const withTools = await attachTools(projects);
+    return withTools.map((p) => ({ ...p, metrics: normalizeMetrics(p.metrics) }));
+};
+
+export const getProjectBySlug = async (slug: string) => {
+    const project = await db.orm.Project.include("metrics").where({ slug }).first();
+    if (!project) return null;
+    const [withTools] = await attachTools([project]);
+    return { ...withTools, metrics: normalizeMetrics(withTools.metrics) };
+};
+
+/** Siblings ordered newest-first, used for prev/next navigation on the detail page. */
+export const getProjectNav = async (slug: string) => {
     const projects = await db.orm.Project.orderBy({ publishedAt: -1 }).all();
-    return attachTools(projects);
+    const index = projects.findIndex((p) => p.slug === slug);
+    if (index === -1) return { prev: null, next: null };
+    return {
+        prev: projects[index + 1] ? { slug: projects[index + 1].slug, title: projects[index + 1].title } : null,
+        next: projects[index - 1] ? { slug: projects[index - 1].slug, title: projects[index - 1].title } : null,
+    };
 };
 
 export const getAboutParagraphs = async () =>

@@ -25,6 +25,11 @@ export const toList = (value: string | string[]): string[] =>
 const nonEmpty = (label: string) => z.string().trim().min(1, `${label} is required`);
 
 // ── Project ─────────────────────────────────────────────────────────────────
+const projectMetricSchema = z.object({
+    value: z.string().trim().min(1, "Metric value is required").max(12, "Metric value is too long"),
+    label: z.string().trim().min(1, "Metric label is required").max(40, "Metric label is too long"),
+});
+
 export const projectSchema = z.object({
     title: nonEmpty("title"),
     description: nonEmpty("description"),
@@ -35,6 +40,7 @@ export const projectSchema = z.object({
     category: nonEmpty("category"),
     technologies: stringList,
     publishedAt: z.coerce.date(),
+    metrics: z.array(projectMetricSchema).max(4).optional(),
 });
 export type ProjectInput = z.infer<typeof projectSchema>;
 

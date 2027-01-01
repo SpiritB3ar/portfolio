@@ -47,10 +47,9 @@ export const FeaturedProjects = ({ projects }: FeaturedProjectsProps) => {
         {featuredProjects.map((project, index) => {
           const cover = project.cover || project.coverImage || "";
           const description = project.about || project.description || "";
-          // No project detail page exists (only /api/projects/[slug]): fall back to
-          // "#" like ProjectCard instead of linking to a non-existent route.
-          const href = project.link || project.liveUrl || "#";
-          const isExternal = /^https?:\/\//.test(href);
+          // Every card opens the project's own detail page; repo/live stay as
+          // secondary actions on the detail page itself.
+          const href = `/projects/${project.slug}`;
           const tags = [
             ...((project.tools || []).map((tool) => tool?.name) ?? []),
             ...(project.technologies || []),
@@ -68,8 +67,6 @@ export const FeaturedProjects = ({ projects }: FeaturedProjectsProps) => {
             >
               <Link
                 href={href}
-                target={isExternal ? "_blank" : undefined}
-                rel={isExternal ? "noreferrer" : undefined}
                 className="focus-ring group block rounded-2xl pressable active:scale-[0.99]"
               >
                 <div className="relative overflow-hidden rounded-2xl border border-border shadow-sm transition-[border-color,box-shadow] duration-300 group-hover:border-brand-green/40 group-hover:shadow-md">

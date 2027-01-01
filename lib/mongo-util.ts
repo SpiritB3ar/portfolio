@@ -28,6 +28,15 @@ export function withIds<T extends { _id: string }>(docs: readonly T[]): Array<Pu
 
 type ProjectLike = { _id: string; toolIDs: readonly string[] };
 
+type RawMetric = { _id: string; value: string; label: string; order: number };
+
+/** Normalize ProjectMetric rows (`_id` → `id`, sorted by `order` ascending). */
+export function normalizeMetrics(metrics: readonly RawMetric[] | undefined) {
+    return [...(metrics ?? [])]
+        .sort((a, b) => a.order - b.order)
+        .map(({ _id, value, label, order }) => ({ id: _id, value, label, order }));
+}
+
 /** App-level join for Project ↔ ProjectTool (v8 PSL has no array M2M). */
 export async function attachTools<P extends ProjectLike>(projects: readonly P[]) {
     const tools = await db.orm.ProjectTool.all();

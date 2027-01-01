@@ -1,14 +1,15 @@
 import { NextRequest } from "next/server";
 import db from "@/lib/db";
-import { attachTools, withId } from "@/lib/mongo-util";
+import { attachTools, normalizeMetrics, withId } from "@/lib/mongo-util";
 import { generateSlug } from "@/lib/slug-util";
 import { ok, created, fail, serverError, parseBody } from "@/lib/api";
 import { projectSchema, toList } from "@/lib/validators";
 
 export async function GET(request: NextRequest) {
     try {
-        const projects = await db.orm.Project.orderBy({ publishedAt: -1 }).all();
-        return ok(await attachTools(projects));
+        const projects = await db.orm.Project.include("metrics").orderBy({ publishedAt: -1 }).all();
+        const withTools = await attachTools(projects);
+        return ok(withTools.map((p) => ({ ...p, metrics: normalizeMetrics(p.metrics) })));
     } catch (error) {
         return serverError(error, "Failed to fetch projects");
     }
@@ -40,7 +41,19 @@ export async function POST(request: NextRequest) {
             toolIDs: [],
             publishedAt: data.publishedAt,
         });
-        return created(withId(newProject));
+
+        const createdMetrics = data.metrics?.length
+            ? await db.orm.ProjectMetric.createAll(
+                  data.metrics.map((metric, index) => ({
+                      value: metric.value,
+                      label: metric.label,
+                      order: index,
+                      projectId: newProject._id,
+                  }))
+              )
+            : [];
+
+        return created({ ...withId(newProject), metrics: normalizeMetrics(createdMetrics) });
     } catch (error) {
         return serverError(error, "Failed to create project");
     }
