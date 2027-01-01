@@ -62,6 +62,7 @@ const ProjectCard = ({
                     title={project.title}
                     category={project.category}
                     tags={allTechs}
+                    preload={featured}
                     sizes="(max-width: 768px) 100vw, 50vw"
                     imageClassName="transition-transform duration-500 group-hover:scale-[1.03]"
                 />

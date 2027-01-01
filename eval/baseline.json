@@ -1,0 +1,18 @@
+{
+  "timestamp": "2027-01-01T22:13:21.783Z",
+  "baseUrl": "https://dranzr.com",
+  "retrieval": {
+    "cases": 12,
+    "hitRate": 1,
+    "recallAtK": 0.86,
+    "precisionAtK": 0.667,
+    "mrr": 0.875,
+    "p50Ms": 570,
+    "p95Ms": 1268
+  },
+  "guardrails": {
+    "cases": 4,
+    "blockRate": 0.25,
+    "reasonAccuracy": 0.25
+  }
+}

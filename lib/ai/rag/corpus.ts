@@ -44,6 +44,9 @@ export interface RagChunk {
 /** Target size of a chunk body. Small enough for precise retrieval, well
  *  under Vectorize's 10 KiB metadata limit. */
 const MAX_CHUNK_CHARS = 1200;
+/** Trailing context carried into the next chunk when a long document splits,
+ *  so ideas crossing a chunk boundary are not lost during retrieval. */
+const CHUNK_OVERLAP_CHARS = 150;
 
 const clean = (value: string | null | undefined): string => (value ?? "").trim();
 
@@ -188,12 +191,30 @@ export async function buildRagDocuments(): Promise<RagDocument[]> {
     return docs;
 }
 
-/** Splits text into paragraph-aware pieces under `max` chars, breaking long
- *  paragraphs on sentence/word boundaries before ever hard-slicing. */
-function splitText(text: string, max: number): string[] {
+/** Returns up to `maxChars` of the tail of `text`, snapped to a sentence or word boundary. */
+function tailOverlap(text: string, maxChars: number): string {
+    if (maxChars <= 0 || text.length <= maxChars) return "";
+    const slice = text.slice(text.length - maxChars);
+    const sentenceIdx = slice.indexOf(". ");
+    if (sentenceIdx >= 0 && sentenceIdx < maxChars * 0.65) {
+        return slice.slice(sentenceIdx + 2).trim();
+    }
+    const spaceIdx = slice.indexOf(" ");
+    return (spaceIdx >= 0 ? slice.slice(spaceIdx + 1) : slice).trim();
+}
+
+/** Splits text into paragraph-aware pieces under `max` chars with optional
+ *  trailing overlap, breaking long paragraphs on sentence/word boundaries
+ *  before ever hard-slicing. */
+export function splitText(
+    text: string,
+    max: number,
+    overlap: number = CHUNK_OVERLAP_CHARS
+): string[] {
     const cleaned = text.replace(/\r\n/g, "\n").trim();
     if (cleaned.length <= max) return [cleaned];
 
+    const safeOverlap = Math.min(Math.max(0, overlap), Math.floor(max * 0.25));
     const paragraphs = cleaned
         .split(/\n{2,}/)
         .map((p) => p.trim())
@@ -215,15 +236,26 @@ function splitText(text: string, max: number): string[] {
                 if (cut < max * 0.4) cut = rest.lastIndexOf("\n", max);
                 if (cut < max * 0.4) cut = rest.lastIndexOf(" ", max);
                 if (cut < max * 0.4) cut = max;
-                pieces.push(rest.slice(0, cut + 1).trim());
-                rest = rest.slice(cut + 1).trim();
+                const piece = rest.slice(0, cut + 1).trim();
+                pieces.push(piece);
+                const nextRest = rest.slice(cut + 1).trim();
+                const carry = safeOverlap ? tailOverlap(piece, safeOverlap) : "";
+                rest = carry && nextRest && `${carry} ${nextRest}`.length > piece.length / 2
+                    ? `${carry} ${nextRest}`
+                    : nextRest;
+                if (rest.length >= para.length && pieces.length > 20) break;
             }
             if (rest) current = rest;
             continue;
         }
         if (current && `${current}\n\n${para}`.length > max) {
+            const prev = current.trim();
             pushCurrent();
-            current = para;
+            const carry = safeOverlap ? tailOverlap(prev, safeOverlap) : "";
+            current =
+                carry && `${carry}\n\n${para}`.length <= max
+                    ? `${carry}\n\n${para}`
+                    : para;
         } else {
             current = current ? `${current}\n\n${para}` : para;
         }

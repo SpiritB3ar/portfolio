@@ -16,6 +16,12 @@ import type { AIProvider, ChatMessage } from "./types";
 
 const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
+/** Per-call timeout in ms — prevents Workers AI calls from hanging indefinitely. */
+const ATTEMPT_TIMEOUT_MS = Math.max(
+    1000,
+    Number.parseInt(process.env.ASSISTANT_TIMEOUT_MS ?? "20000", 10) || 20000
+);
+
 export function getCloudflareModelId(): string {
     return process.env.CLOUDFLARE_AI_MODEL?.trim() || DEFAULT_MODEL;
 }
@@ -63,9 +69,12 @@ export class CloudflareProvider implements AIProvider {
         return ai;
     }
 
-    private getRunOptions(): AiOptions | undefined {
+    private getRunOptions(): AiOptions {
         const gatewayId = getCloudflareGatewayId();
-        return gatewayId ? { gateway: { id: gatewayId } } : undefined;
+        return {
+            signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+            ...(gatewayId ? { gateway: { id: gatewayId } } : {}),
+        };
     }
 
     async chat(messages: ChatMessage[]): Promise<string> {

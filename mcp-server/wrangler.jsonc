@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "portfolio-rag",
+      "remote": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "5ab05e748c7b45dca02145c6be2061c1"
+    }
+  ],
+  "vars": {
+    "PORTFOLIO_API_BASE": "https://dranzr.com",
+    "RAG_EMBEDDING_MODEL": "@cf/baai/bge-m3",
+    "ISSUER": "https://portfolio-mcp.cardenascode7.workers.dev",
+    "MCP_SERVER_URL": "https://portfolio-mcp.cardenascode7.workers.dev/mcp"
+  }
+}

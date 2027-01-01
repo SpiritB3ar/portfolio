@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fail, ok, serverError, parseBody } from "@/lib/api";
 import { assistantSchema } from "@/lib/validators";
-import { buildSystemMessage } from "@/lib/ai/profile-context";
+import { buildSystemMessageWithMeta } from "@/lib/ai/profile-context";
 import { isRetryableAssistantError } from "@/lib/ai/gemini";
 import { isCloudflareGatewayBlockError } from "@/lib/ai/cloudflare";
 import {
@@ -113,6 +113,7 @@ export async function POST(request: NextRequest) {
     let cacheKey: string | null = null;
     let lang: AssistantLang = "en";
     let wantsStream = false;
+    const startedAt = Date.now();
 
     try {
         const ip =
@@ -163,7 +164,8 @@ export async function POST(request: NextRequest) {
             .map((m) => m.content.trim())
             .filter(Boolean)
             .join("\n");
-        const system = await buildSystemMessage(lang, query);
+        const { message: system, mode, chunksUsed, ragMs } =
+            await buildSystemMessageWithMeta(lang, query);
         const messages: ChatMessage[] = [system, ...data.messages];
 
         const provider = getProvider();
@@ -172,7 +174,9 @@ export async function POST(request: NextRequest) {
         }
 
         cacheKey = buildReplyCacheKey(lang, data.messages);
+        const llmStart = Date.now();
         const rawReply = await provider.chat(messages);
+        const llmMs = Date.now() - llmStart;
 
         // ── Output guardrails (validate complete reply before emitting) ────
         const outputCheck = checkOutputGuardrail(rawReply, lang);
@@ -182,6 +186,9 @@ export async function POST(request: NextRequest) {
                 stage: "output",
                 reason,
                 lang,
+                mode,
+                ragMs,
+                llmMs,
             });
             return guardrailResponse(wantsStream, outputCheck.text, reason);
         }
@@ -196,23 +203,52 @@ export async function POST(request: NextRequest) {
                 stage: outputSafety.stage,
                 reason: outputSafety.reason,
                 lang,
+                mode,
+                ragMs,
+                llmMs,
             });
             return guardrailResponse(wantsStream, outputSafety.refusal, outputSafety.reason);
         }
 
         const safeReply = outputCheck.text;
         const model = provider.usedModelId ?? provider.modelId;
+        const totalMs = Date.now() - startedAt;
+        const inputChars = messages.reduce((sum, m) => sum + m.content.length, 0);
+        const outputChars = safeReply.length;
+
+        // Structured, zero-PII operational telemetry (latency, RAG mode, token budget).
+        console.info(
+            JSON.stringify({
+                event: "assistant_turn",
+                lang,
+                mode,
+                chunksUsed,
+                model,
+                ragMs,
+                llmMs,
+                totalMs,
+                estimatedInputTokens: Math.ceil(inputChars / 4),
+                estimatedOutputTokens: Math.ceil(outputChars / 4),
+                guardrailAction: outputCheck.sanitized ? "sanitized" : "allowed",
+            })
+        );
+
+        const telemetryHeaders: Record<string, string> = {
+            "X-Assistant-Mode": mode,
+            "X-Assistant-Latency-Ms": String(totalMs),
+            ...(outputCheck.sanitized ? { "X-Guardrail-Action": "sanitized" } : {}),
+        };
 
         if (cacheKey) {
             setCachedReply(cacheKey, safeReply, model);
         }
         if (wantsStream) {
-            return singleMessageStream(
-                safeReply,
-                outputCheck.sanitized ? { "X-Guardrail-Action": "sanitized" } : undefined
-            );
+            return singleMessageStream(safeReply, telemetryHeaders);
         }
-        return ok({ reply: safeReply, model });
+        return NextResponse.json(
+            { reply: safeReply, model },
+            { status: 200, headers: telemetryHeaders }
+        );
     } catch (error) {
         // Cloudflare AI Gateway Guardrails block (2016 prompt / 2017 response).
         if (isCloudflareGatewayBlockError(error)) {

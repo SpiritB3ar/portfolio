@@ -6,6 +6,7 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     ".open-next/**",
+    "mcp-server/**",
     "generated/**",
     "node_modules/**",
     ".agents/**",

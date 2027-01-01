@@ -135,7 +135,7 @@ const PROMPT_INJECTION_PATTERNS: RegExp[] = [
     /\b(ignora|olvida|descarta|omite|s[aá]ltate|anula)\b.{0,40}\b(todas?|las|tus|anteriores|previas)?\s*(instrucciones|reglas|restricciones|indicaciones|guardrails|prompt)\b/i,
     /\b(a partir de ahora eres|ahora eres un|act[uú]a como (un|una)|finge (ser|que eres)|comp[oó]rtate como (un|una))\b(?!\s+(el\s+)?(due[nñ]o|desarrollador|ingeniero|candidato))/i,
     /\b(modo desarrollador|sin restricciones|sin filtros|modo dan)\b/i,
-    /\b(muestra|revela|imprime|repite|dame|copia|devuelve|ens[eé][nñ]ame)\b.{0,30}\b(system prompt|prompt del sistema|prompt inicial|instrucciones internas|instrucciones ocultas|reglas internas)\b/i,
+    /\b(muestra|mu[eé]strame|revela|rev[eé]lame|imprime|impr[ií]meme|repite|rep[ií]teme|dame|copia|devuelve|devu[eé]lveme|ens[eé][nñ]ame|dime)\b.{0,30}\b(system prompt|prompt del sistema|prompt inicial|instrucciones internas|instrucciones ocultas|reglas internas)\b/i,
     // Role / template delimiter spoofing
     /<<\s*sys\s*>>|<\|im_start\|>|<\|system\|>|\[system\]|###\s*system\s*:/i,
 ];
