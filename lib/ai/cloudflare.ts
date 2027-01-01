@@ -20,6 +20,18 @@ export function getCloudflareModelId(): string {
     return process.env.CLOUDFLARE_AI_MODEL?.trim() || DEFAULT_MODEL;
 }
 
+/** Optional Cloudflare AI Gateway ID (for logging, rate limits, and optional Guardrails). */
+export function getCloudflareGatewayId(): string | null {
+    const id = process.env.CLOUDFLARE_AI_GATEWAY_ID?.trim();
+    return id || null;
+}
+
+/** True when Cloudflare AI Gateway Guardrails blocked the prompt (2016) or response (2017). */
+export function isCloudflareGatewayBlockError(error: unknown): boolean {
+    const message = error instanceof Error ? error.message : String(error ?? "");
+    return /\b(?:2016|2017)\b|guardrail/i.test(message);
+}
+
 interface WorkersAIMessage {
     role: "system" | "user" | "assistant";
     content: string;
@@ -51,13 +63,22 @@ export class CloudflareProvider implements AIProvider {
         return ai;
     }
 
+    private getRunOptions(): AiOptions | undefined {
+        const gatewayId = getCloudflareGatewayId();
+        return gatewayId ? { gateway: { id: gatewayId } } : undefined;
+    }
+
     async chat(messages: ChatMessage[]): Promise<string> {
         const ai = await this.getBinding();
-        const response = (await ai.run(this.modelId, {
-            messages: this.toWorkersMessages(messages),
-            temperature: 0.3,
-            max_tokens: 1024,
-        })) as { response?: string };
+        const response = (await ai.run(
+            this.modelId,
+            {
+                messages: this.toWorkersMessages(messages),
+                temperature: 0.3,
+                max_tokens: 1024,
+            },
+            this.getRunOptions()
+        )) as { response?: string };
         const text = response.response?.trim();
         if (!text) throw new Error("Empty response from Workers AI");
         this.usedModelId = this.modelId;
@@ -71,12 +92,16 @@ export class CloudflareProvider implements AIProvider {
     async *stream(messages: ChatMessage[]): AsyncIterable<string> {
         const ai = await this.getBinding();
         this.usedModelId = this.modelId;
-        const sse = (await ai.run(this.modelId, {
-            messages: this.toWorkersMessages(messages),
-            temperature: 0.3,
-            max_tokens: 1024,
-            stream: true,
-        })) as unknown as ReadableStream<Uint8Array>;
+        const sse = (await ai.run(
+            this.modelId,
+            {
+                messages: this.toWorkersMessages(messages),
+                temperature: 0.3,
+                max_tokens: 1024,
+                stream: true,
+            },
+            this.getRunOptions()
+        )) as unknown as ReadableStream<Uint8Array>;
 
         const reader = sse.getReader();
         const decoder = new TextDecoder();
