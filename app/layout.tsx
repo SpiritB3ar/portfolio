@@ -13,7 +13,7 @@ import "./globals.css";
 // fetch, so Vercel/CI builds don't depend on fonts.gstatic.com being reachable).
 // The CSS variables (--font-poiret / --font-open-sans / --font-mono) are defined
 // in globals.css and consumed through the Tailwind fontFamily mapping.
-import "@fontsource/poiret-one/latin-400.css";
+import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/open-sans/wght.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";

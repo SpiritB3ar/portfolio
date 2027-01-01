@@ -105,7 +105,8 @@ module.exports = {
         aurora: "aurora 28s linear infinite",
       },
       fontFamily: {
-        poiret: ['var(--font-poiret)'],
+        display: ['var(--font-display)'],
+        poiret: ['var(--font-display)'],
         sans: ['var(--font-open-sans)'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },

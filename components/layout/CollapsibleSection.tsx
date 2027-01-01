@@ -44,15 +44,15 @@ export const CollapsibleSection = ({ title, subtitle, defaultOpen = false, child
                 }`}
             >
                 <div className="overflow-hidden">
-                    <motion.div
-                        initial={false}
-                        animate={{ opacity: open ? 1 : 0 }}
-                        transition={{ duration: reduce ? 0 : 0.25 }}
+                    <div
                         aria-hidden={!open}
-                        className="pb-10 pt-2 sm:pb-12"
+                        inert={!open ? true : undefined}
+                        className={`pb-10 pt-2 transition-opacity sm:pb-12 ${
+                            reduce ? '' : 'duration-200'
+                        } ${open ? 'opacity-100' : 'opacity-0'}`}
                     >
                         {children}
-                    </motion.div>
+                    </div>
                 </div>
             </div>
         </section>

@@ -1,16 +1,13 @@
 "use client";
-import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useMountedReducedMotion } from "@/hooks/useMountedReducedMotion";
-import { Sparkles, ArrowUpRight, Loader2 } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
-import { askAssistant } from '@/components/assistant/RecruiterChat';
-import { dispatchOpenChat } from '@/components/assistant/chat-events';
-import type { AssistantChatMessage } from '@/types/portfolio';
+import { useRef, useState } from "react";
+import { ArrowUpRight, Loader2, MessageSquareText } from "lucide-react";
+import { useLanguage } from "@/providers/LanguageProvider";
+import { askAssistant } from "@/components/assistant/RecruiterChat";
+import { dispatchOpenChat } from "@/components/assistant/chat-events";
+import type { AssistantChatMessage } from "@/types/portfolio";
 
 export const AiDemo = () => {
     const { lang, t } = useLanguage();
-    const reduce = useMountedReducedMotion();
     const [asking, setAsking] = useState<string | null>(null);
     const askIdRef = useRef(0);
 
@@ -35,29 +32,25 @@ export const AiDemo = () => {
     };
 
     return (
-        <motion.section
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, ease: [0.21, 0.6, 0.35, 1] }}
-            className="mb-14 sm:mb-16"
-        >
+        <section className="mb-12 sm:mb-14">
             <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-brand-medium dark:text-brand-green">
+                <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-brand-medium dark:text-brand-green">
                     {t.ai.demoLabel}
                 </p>
-                <div className="flex flex-col items-start gap-5">
+                <div className="flex flex-col items-start gap-6">
                     <button
                         type="button"
                         onClick={() => dispatchOpenChat()}
-                        className="focus-ring group inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-medium dark:text-background pressable active:scale-[0.98]"
+                        className="focus-ring pressable group inline-flex items-center gap-2.5 rounded-xl bg-brand-green px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-medium dark:text-background active:scale-[0.98]"
                     >
-                        <Sparkles className="h-4 w-4" />
+                        <MessageSquareText className="h-4 w-4" />
                         <span>{t.ai.demoButton}</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </button>
                     <div>
-                        <p className="mb-2 text-sm font-medium text-muted-foreground">{t.ai.samplesLabel}</p>
+                        <p className="mb-2.5 text-sm font-medium text-muted-foreground">
+                            {t.ai.samplesLabel}
+                        </p>
                         <div className="flex flex-wrap gap-2">
                             {t.assistant.suggestions.map((sample) => {
                                 const busy = asking === sample;
@@ -67,9 +60,11 @@ export const AiDemo = () => {
                                         type="button"
                                         disabled={asking !== null}
                                         onClick={() => void askSample(sample)}
-                                        className="focus-ring inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-left text-sm text-foreground transition-colors hover:border-brand-green/40 hover:text-brand-medium disabled:cursor-wait disabled:opacity-60 dark:hover:text-brand-green pressable active:scale-95"
+                                        className="focus-ring pressable inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3.5 py-2 text-left text-sm text-foreground transition-colors hover:border-brand-green/50 hover:text-brand-medium disabled:cursor-wait disabled:opacity-60 dark:hover:text-brand-green active:scale-[0.98]"
                                     >
-                                        {busy && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />}
+                                        {busy && (
+                                            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                                        )}
                                         <span>{sample}</span>
                                     </button>
                                 );
@@ -78,6 +73,6 @@ export const AiDemo = () => {
                     </div>
                 </div>
             </div>
-        </motion.section>
+        </section>
     );
 };

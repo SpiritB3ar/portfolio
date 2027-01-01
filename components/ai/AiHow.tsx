@@ -1,38 +1,29 @@
 "use client";
-import { motion } from 'framer-motion';
-import { useMountedReducedMotion } from "@/hooks/useMountedReducedMotion";
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from "@/providers/LanguageProvider";
 
 export const AiHow = () => {
     const { t } = useLanguage();
-    const reduce = useMountedReducedMotion();
 
     return (
-        <motion.section
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, ease: [0.21, 0.6, 0.35, 1] }}
-            className="mb-14 sm:mb-16"
-        >
-            <h2 className="mb-2 text-xl font-bold text-foreground sm:text-2xl">{t.ai.howTitle}</h2>
+        <section className="mb-12 sm:mb-14">
+            <h2 className="mb-4 font-display text-2xl font-bold tracking-tight text-foreground">
+                {t.ai.howTitle}
+            </h2>
             <div className="divide-y divide-border border-y border-border">
-                {t.ai.how.map((item, index) => (
-                    <motion.div
+                {t.ai.how.map((item) => (
+                    <div
                         key={item.title}
-                        initial={reduce ? false : { opacity: 0, y: 12 }}
-                        whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-40px' }}
-                        transition={{ duration: 0.4, delay: index * 0.06, ease: [0.21, 0.6, 0.35, 1] }}
-                        className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-[minmax(0,12rem)_1fr] sm:gap-6"
+                        className="grid grid-cols-1 gap-1.5 py-5 sm:grid-cols-[minmax(0,14rem)_1fr] sm:gap-8"
                     >
-                        <h3 className="text-base font-bold text-foreground">{item.title}</h3>
+                        <h3 className="text-sm font-semibold text-foreground sm:text-base">
+                            {item.title}
+                        </h3>
                         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
                             {item.text}
                         </p>
-                    </motion.div>
+                    </div>
                 ))}
             </div>
-        </motion.section>
+        </section>
     );
 };

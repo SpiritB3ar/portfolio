@@ -1,108 +1,161 @@
 "use client";
-import { motion } from "framer-motion";
-import { useMountedReducedMotion } from "@/hooks/useMountedReducedMotion";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ProjectType } from "@/types/portfolio";
 import { useLanguage } from "@/providers/LanguageProvider";
+import { ProjectCover } from "@/components/projects/ProjectCover";
 
 interface FeaturedProjectsProps {
   projects: ProjectType[];
 }
 
+function projectTags(project: ProjectType, limit: number): string[] {
+  return Array.from(
+    new Set(
+      [
+        ...((project.tools || []).map((tool) => tool?.name) ?? []),
+        ...(project.technologies || []),
+      ].filter(Boolean) as string[]
+    )
+  ).slice(0, limit);
+}
+
 export const FeaturedProjects = ({ projects }: FeaturedProjectsProps) => {
   const { t } = useLanguage();
-  const reduce = useMountedReducedMotion();
   const featuredProjects = (projects || []).slice(0, 3);
 
   if (featuredProjects.length === 0) return null;
 
+  const [lead, ...secondary] = featuredProjects;
+  const leadCover = lead.cover || lead.coverImage || "";
+  const leadDesc = lead.about || lead.description || "";
+  const leadTags = projectTags(lead, 5);
+
   return (
     <section id="featured" className="scroll-anchor relative z-10 py-16 md:py-24">
       {/* Header */}
-      <div className="mb-12 flex items-end justify-between gap-6">
+      <div className="mb-10 flex items-end justify-between gap-6">
         <div>
-          <div className="mb-3 flex items-center gap-4">
-            <span className="h-px w-12 bg-border" />
-          </div>
-          <h2 className="font-poiret text-4xl font-bold text-foreground md:text-5xl">
+          <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl md:text-5xl">
             {t.home.selectedWork}
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
             {t.home.recentProjects}
           </p>
         </div>
         <Link
           href="/projects"
-          className="focus-ring group flex shrink-0 items-center gap-2 rounded-full px-1 font-mono text-xs uppercase tracking-[0.15em] text-brand-medium transition-colors hover:text-brand-dark dark:text-brand-green dark:hover:text-white"
+          className="focus-ring group inline-flex shrink-0 items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-brand-medium transition-colors hover:text-brand-dark dark:text-brand-green dark:hover:text-foreground"
         >
           <span>{t.home.viewAll}</span>
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      {/* Cards */}
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        {featuredProjects.map((project, index) => {
-          const cover = project.cover || project.coverImage || "";
-          const description = project.about || project.description || "";
-          // Every card opens the project's own detail page; repo/live stay as
-          // secondary actions on the detail page itself.
-          const href = `/projects/${project.slug}`;
-          const tags = [
-            ...((project.tools || []).map((tool) => tool?.name) ?? []),
-            ...(project.technologies || []),
-          ]
-            .filter(Boolean)
-            .slice(0, 3);
+      {/* Asymmetric Editorial Layout: 1 flagship horizontal + 2 side-by-side */}
+      <div className="space-y-6">
+        {/* Flagship Lead Project */}
+        <article>
+          <Link
+            href={`/projects/${lead.slug}`}
+            className="focus-ring pressable group grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-brand-green/50 md:grid-cols-12 active:scale-[0.995]"
+          >
+            <div className="relative aspect-[16/10] md:col-span-7 md:aspect-auto md:min-h-[340px]">
+              <ProjectCover
+                src={leadCover}
+                title={lead.title}
+                category={lead.category}
+                tags={leadTags}
+                sizes="(max-width: 768px) 100vw, 60vw"
+                imageClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
 
-          return (
-            <motion.article
-              key={project.id || index}
-              initial={reduce ? false : { opacity: 0, y: 28 }}
-              whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: index * 0.1, ease: [0.21, 0.6, 0.35, 1] }}
-            >
-              <Link
-                href={href}
-                className="focus-ring group block rounded-2xl pressable active:scale-[0.99]"
-              >
-                <div className="relative overflow-hidden rounded-2xl border border-border shadow-sm transition-[border-color,box-shadow] duration-300 group-hover:border-brand-green/40 group-hover:shadow-md">
-                  <div className="relative aspect-[16/11] overflow-hidden bg-muted">
-                    {cover && (
-                      <Image
+            <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-5">
+              <div>
+                {lead.category && (
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-medium dark:text-brand-green">
+                    {lead.category}
+                  </p>
+                )}
+                <h3 className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-foreground transition-colors group-hover:text-brand-medium dark:group-hover:text-brand-green sm:text-3xl">
+                  {lead.title}
+                </h3>
+                {leadDesc && (
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                    {leadDesc}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-6 space-y-4">
+                {leadTags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {leadTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-[11px] text-muted-foreground"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors group-hover:text-brand-medium dark:group-hover:text-brand-green">
+                  {t.common.viewProject}
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </div>
+            </div>
+          </Link>
+        </article>
+
+        {/* Secondary Projects Pair */}
+        {secondary.length > 0 && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {secondary.map((project, index) => {
+              const cover = project.cover || project.coverImage || "";
+              const description = project.about || project.description || "";
+              const tags = projectTags(project, 4);
+
+              return (
+                <article key={project.id || index}>
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="focus-ring pressable group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-brand-green/50 active:scale-[0.995]"
+                  >
+                    <div className="relative aspect-[16/10] w-full">
+                      <ProjectCover
                         src={cover}
-                        alt={project.title}
-                        fill
+                        title={project.title}
+                        category={project.category}
+                        tags={tags}
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+                        imageClassName="transition-transform duration-500 group-hover:scale-[1.03]"
                       />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#03100E]/95 via-[#03100E]/35 to-transparent" />
+                    </div>
 
-                    {/* Arrow */}
-                    <span className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/30 text-white transition-colors duration-300 group-hover:border-brand-green group-hover:bg-brand-green group-hover:text-white dark:group-hover:text-background">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="font-display text-xl font-bold leading-snug tracking-[-0.02em] text-foreground transition-colors group-hover:text-brand-medium dark:group-hover:text-brand-green sm:text-2xl">
+                            {project.title}
+                          </h3>
+                          <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-medium dark:group-hover:text-brand-green" />
+                        </div>
+                        {description && (
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                            {description}
+                          </p>
+                        )}
+                      </div>
 
-                    {/* Bottom content */}
-                    <div className="absolute inset-x-0 bottom-0 p-6">
-                      <h3 className="mb-1.5 font-poiret text-2xl font-bold text-white md:text-3xl">
-                        {project.title}
-                      </h3>
-                      {description && (
-                        <p className="line-clamp-2 text-sm text-white/80">
-                          {description}
-                        </p>
-                      )}
                       {tags.length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-2">
+                        <div className="mt-4 flex flex-wrap gap-1.5">
                           {tags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full border border-white/20 bg-black/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-white/80"
+                              className="rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
                             >
                               {tag}
                             </span>
@@ -110,12 +163,12 @@ export const FeaturedProjects = ({ projects }: FeaturedProjectsProps) => {
                         </div>
                       )}
                     </div>
-                  </div>
-                </div>
-              </Link>
-            </motion.article>
-          );
-        })}
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

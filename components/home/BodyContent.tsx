@@ -1,10 +1,11 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HomeDataType } from "@/types/portfolio";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { Download, Sparkles, Loader2, ArrowUpRight, Bot } from "lucide-react";
-import { motion, type Variants } from "framer-motion";
+import { Download, Loader2, ArrowUpRight, ArrowRight, MessageSquareText } from "lucide-react";
+import { motion } from "framer-motion";
 import { useMountedReducedMotion } from "@/hooks/useMountedReducedMotion";
 import { useDownloadCV } from "@/hooks/useDownloadCV";
 import { dispatchOpenChat } from "@/components/assistant/chat-events";
@@ -13,52 +14,58 @@ interface ContentType {
   homeData: HomeDataType | null;
 }
 
+/**
+ * Extracts a clean, self-contained lead sentence when the DB bio is a long
+ * multi-sentence paragraph, avoiding mid-word or mid-parenthesis truncation.
+ */
+function formatHeroLead(raw?: string | null): string {
+  const text = (raw ?? "").trim();
+  if (!text) return "";
+  if (text.length <= 165) return text;
+  const firstSentence = text.match(/^[^.!?]+[.!?]/);
+  if (firstSentence && firstSentence[0].length <= 210) {
+    return firstSentence[0].trim();
+  }
+  const cut = text.slice(0, 165);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 90 ? cut.slice(0, lastSpace) : cut).replace(/[,;:(]+$/, "").trim() + ".";
+}
+
 const BodyContent = ({ homeData }: ContentType) => {
   const userImage = homeData?.userImage || "";
   const { t } = useLanguage();
   const reduce = useMountedReducedMotion();
   const { isDownloading, downloadCV: handleDownloadCV } = useDownloadCV(homeData?.cvFile);
 
-  // Rotating ask suggestions (from the assistant's own suggestion list).
-  const askOptions = t.assistant.suggestions.length > 0 ? t.assistant.suggestions : [t.home.askPlaceholder];
+  const askOptions =
+    t.assistant.suggestions.length > 0 ? t.assistant.suggestions : [t.home.askPlaceholder];
   const [askIndex, setAskIndex] = useState(0);
   useEffect(() => {
     if (askOptions.length < 2) return;
-    const id = setInterval(() => setAskIndex((i) => (i + 1) % askOptions.length), 4000);
+    const id = setInterval(() => setAskIndex((i) => (i + 1) % askOptions.length), 4200);
     return () => clearInterval(id);
   }, [askOptions.length]);
 
-  // Split the headline so the final word carries the mint accent.
   const headline = (homeData?.welcomeNote || "").trim();
   const parts = headline.split(/\s+/).filter(Boolean);
   const accentWord = parts.length > 1 ? parts.pop() : "";
   const leadWords = parts.join(" ");
-
-  const stagger: Variants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-  };
-  const rise: Variants = reduce
-    ? { hidden: { opacity: 1, y: 0 }, visible: { opacity: 1, y: 0 } }
-    : {
-        hidden: { opacity: 0, y: 24 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.21, 0.6, 0.35, 1] } },
-      };
+  const leadCopy = formatHeroLead(homeData?.welcomeDescription);
 
   return (
-    <motion.section
-      initial="hidden"
-      animate="visible"
-      variants={stagger}
-      className="relative z-10 grid min-h-[calc(100dvh-9rem)] grid-cols-1 items-center gap-12 py-10 lg:grid-cols-12 lg:gap-10"
-    >
-      {/* ── Left: copy (≤4 text elements: headline, subtext, ask input, CV) ── */}
-      <div className="flex flex-col gap-6 lg:col-span-7">
-        {/* Headline */}
-        <motion.h1
-          variants={rise}
-          className="font-poiret text-5xl font-bold leading-[0.95] tracking-tight text-foreground md:text-6xl lg:text-7xl"
-        >
+    <section className="relative z-10 grid grid-cols-1 items-center gap-10 py-10 md:py-16 lg:grid-cols-12 lg:gap-12">
+      {/* ── Left: Editorial statement + ask-first command bar ── */}
+      <div className="space-y-6 lg:col-span-7">
+        {/* Quiet availability metadata line */}
+        <div className="inline-flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
+          <span className="h-2 w-2 rounded-full bg-brand-green" aria-hidden />
+          <span>{t.home.availableForWork}</span>
+          <span aria-hidden className="text-border">·</span>
+          <span>{t.about.factLocationValue}</span>
+        </div>
+
+        {/* Display headline */}
+        <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-[-0.035em] text-foreground sm:text-5xl md:text-6xl lg:text-[4.25rem]">
           {leadWords}
           {accentWord && (
             <>
@@ -68,96 +75,104 @@ const BodyContent = ({ homeData }: ContentType) => {
               </span>
             </>
           )}
-        </motion.h1>
+        </h1>
 
-        {/* Description (gate: ≤20 palabras, el texto completo vive en /about) */}
-        <motion.p
-          variants={rise}
-          className="max-w-xl line-clamp-2 text-lg leading-relaxed text-muted-foreground md:text-xl"
-        >
-          {homeData?.welcomeDescription}
-        </motion.p>
+        {/* Clean, untruncated lead */}
+        {leadCopy && (
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {leadCopy}
+          </p>
+        )}
 
-        {/* Ask-first CTA: abre el asistente (el chat es la navegación) */}
-        <motion.button
-          variants={rise}
+        {/* Signature Ask-first prompt bar */}
+        <button
           type="button"
           onClick={() => dispatchOpenChat()}
           aria-label={t.home.askPlaceholder}
-          className="focus-ring group flex w-full max-w-xl items-center gap-3 rounded-full border border-border bg-card/80 px-5 py-4 text-left shadow-sm transition-colors hover:border-brand-green"
+          className="focus-ring pressable group flex w-full max-w-xl items-center gap-3.5 rounded-xl border border-border bg-card px-4 py-3.5 text-left transition-colors hover:border-brand-green/60 active:scale-[0.995]"
         >
-          <Sparkles size={16} className="shrink-0 text-brand-medium dark:text-brand-green" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-green/12 text-brand-medium dark:bg-brand-green/15 dark:text-brand-green">
+            <MessageSquareText size={16} />
+          </span>
           <motion.span
             key={askIndex}
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4 }}
+            initial={reduce ? false : { opacity: 0.4, y: 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
             className="min-w-0 flex-1 truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground"
           >
             {askOptions[askIndex % askOptions.length]}
           </motion.span>
-          <ArrowUpRight
-            size={16}
-            className="shrink-0 text-muted-foreground transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-medium dark:group-hover:text-brand-green"
-          />
-        </motion.button>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-muted px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground transition-colors group-hover:border-brand-green/40 group-hover:text-foreground">
+            {t.assistant.open}
+            <ArrowUpRight size={12} />
+          </span>
+        </button>
 
-        {/* Secondary CTA: CV */}
-        {homeData?.cvFile && (
-          <motion.div variants={rise} className="flex">
+        {/* Action row */}
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {homeData?.cvFile && (
             <button
               type="button"
               onClick={handleDownloadCV}
               disabled={isDownloading}
               aria-label={t.common.downloadCV}
-              className="focus-ring group relative flex items-center gap-3 rounded-full bg-brand-green px-7 py-3.5 font-semibold text-white transition-colors duration-300 hover:bg-brand-medium disabled:cursor-not-allowed disabled:opacity-70 dark:text-background pressable active:scale-[0.98]"
+              className="focus-ring pressable group inline-flex items-center gap-2.5 rounded-xl bg-brand-green px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-medium disabled:cursor-not-allowed disabled:opacity-70 dark:text-background active:scale-[0.98]"
             >
               {isDownloading ? (
-                <Loader2 className="relative z-10 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Download className="relative z-10 h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+                <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
               )}
-              <span className="relative z-10">{isDownloading ? t.common.cvDownloading : t.common.downloadCV}</span>
+              <span>{isDownloading ? t.common.cvDownloading : t.common.downloadCV}</span>
             </button>
-          </motion.div>
-        )}
+          )}
+          <Link
+            href="/projects"
+            className="focus-ring pressable group inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-brand-green/60 hover:text-brand-medium dark:hover:text-brand-green active:scale-[0.98]"
+          >
+            <span>{t.home.viewWork}</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
       </div>
 
-      {/* ── Right: portrait, hairline frame ───────────────────── */}
-      <motion.div variants={rise} className="relative lg:col-span-5">
-        <div className="animate-float relative mx-auto aspect-[4/5] w-full max-w-sm">
-          <div className="group relative h-full w-full overflow-hidden rounded-2xl border border-border">
+      {/* ── Right: Framed portrait with integrated editorial caption ── */}
+      <div className="lg:col-span-5">
+        <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="group relative aspect-[4/4.6] w-full overflow-hidden bg-muted">
             {userImage && (
               <Image
                 fill
                 preload
                 quality={90}
-                sizes="(max-width: 1024px) 100vw, 28rem"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                alt={homeData?.welcomeTitle || "profile"}
+                sizes="(max-width: 1024px) 100vw, 24rem"
+                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                alt={homeData?.welcomeTitle || "Ronald Cardenas"}
                 src={userImage}
               />
             )}
-                {/* Cinematic teal grade */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#03100E]/70 via-transparent to-transparent" />
-                <div className="absolute inset-0 bg-brand-dark/10 mix-blend-multiply dark:bg-brand-dark/20" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" />
+          </div>
+          <figcaption className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {homeData?.welcomeTitle || "Ronald Cardenas"}
+              </p>
+              <p className="truncate font-mono text-[11px] text-muted-foreground">
+                {t.home.aiBadgeSub}
+              </p>
             </div>
-            {/* Floating AI badge */}
-            <motion.div
-                variants={rise}
-                className="absolute -bottom-5 left-5 flex items-center gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 shadow-lg"
+            <Link
+              href="/ai"
+              className="focus-ring shrink-0 rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-brand-medium transition-colors hover:border-brand-green/50 dark:text-brand-green"
             >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-green/15 text-brand-medium dark:text-brand-green">
-                    <Bot size={18} />
-                </span>
-                <span>
-                    <span className="block text-sm font-semibold text-foreground">{t.home.aiBadgeTitle}</span>
-                    <span className="block font-mono text-[11px] text-muted-foreground">{t.home.aiBadgeSub}</span>
-                </span>
-            </motion.div>
-        </div>
-      </motion.div>
-    </motion.section>
+              {t.home.aiBadgeTitle}
+            </Link>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
   );
 };
 

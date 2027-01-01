@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Bot, Send, X, RotateCcw, Trash2, Mic, Volume2, VolumeX, Loader2 } from "lucide-react";
+import { MessageSquareText, Send, X, RotateCcw, Trash2, Mic, Volume2, VolumeX, Loader2 } from "lucide-react";
 import { useLanguage } from "@/providers/LanguageProvider";
 import type { AssistantChatMessage, AssistantReply } from "@/types/portfolio";
 import { listenOpenChat } from "./chat-events";
@@ -211,21 +211,6 @@ export default function RecruiterChat() {
                 ? t.assistant.transcribing
                 : t.assistant.dictate;
     const micActive = voice.micState !== "idle";
-    // First-visit discovery: ping ring + proactive teaser bubble. Mounted-only
-    // localStorage read (no SSR/hydration mismatch, no setState-in-effect).
-    const seenAssistant = useSyncExternalStore(
-        () => () => {},
-        () => localStorage.getItem("assistant-seen") === "1",
-        () => true
-    );
-    const [tease, setTease] = useState(false);
-
-    const markSeen = () => {
-        try {
-            localStorage.setItem("assistant-seen", "1");
-        } catch {}
-        setTease(false);
-    };
     const bottomRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -244,7 +229,6 @@ export default function RecruiterChat() {
     useEffect(
         () =>
             listenOpenChat((seed) => {
-                markSeen();
                 setOpen(true);
                 if (seed && seed.length > 0) {
                     setMessages((prev) => [...prev, ...seed].slice(-MAX_HISTORY));
@@ -252,13 +236,6 @@ export default function RecruiterChat() {
             }),
         []
     );
-
-    // Burbuja proactiva unos segundos después de llegar (solo primera visita).
-    useEffect(() => {
-        if (seenAssistant) return;
-        const id = setTimeout(() => setTease(true), 6000);
-        return () => clearTimeout(id);
-    }, [seenAssistant]);
 
     // Lee en voz alta la última respuesta cuando el modo voz está activo.
     // Se omite mientras carga para no releer cada token del streaming.
@@ -483,48 +460,21 @@ export default function RecruiterChat() {
                 </div>
             )}
 
-            {!open && tease && (
-                <div className="w-[calc(100vw-2rem)] max-w-xs rounded-2xl border border-border bg-popover p-4 shadow-2xl">
-                    <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-medium leading-snug text-foreground">
-                            {t.assistant.tease}
-                        </p>
-                        <button
-                            aria-label={t.assistant.close}
-                            onClick={markSeen}
-                            className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                        >
-                            <X size={14} />
-                        </button>
-                    </div>
-                    <button
-                        onClick={() => {
-                            markSeen();
-                            setOpen(true);
-                        }}
-                        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-medium dark:text-background pressable active:scale-[0.98]"
-                    >
-                        <Bot size={16} />
-                        {t.assistant.teaseCta}
-                    </button>
-                </div>
-            )}
-
             <button
+                type="button"
                 aria-label={open ? t.assistant.close : t.assistant.open}
-                onClick={() => {
-                    markSeen();
-                    setOpen((v) => !v);
-                }}
-                className="relative flex h-14 w-14 items-center justify-center rounded-full bg-brand-green text-white shadow-xl transition-colors hover:bg-brand-medium dark:text-background pressable active:scale-90"
+                onClick={() => setOpen((v) => !v)}
+                className="focus-ring pressable flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-sm font-medium text-foreground shadow-lg transition-colors hover:border-brand-green/60 hover:text-brand-medium dark:hover:text-brand-green active:scale-95"
             >
-                {!seenAssistant && !open && (
-                    <span
-                        aria-hidden
-                        className="absolute inset-0 animate-ping rounded-full bg-brand-green/40 motion-reduce:hidden"
-                    />
+                {open ? (
+                    <X size={18} />
+                ) : (
+                    <>
+                        <span className="h-2 w-2 rounded-full bg-brand-green" aria-hidden />
+                        <MessageSquareText size={16} />
+                        <span className="hidden sm:inline">{t.assistant.open}</span>
+                    </>
                 )}
-                {open ? <X size={24} /> : <Bot size={26} />}
             </button>
         </div>
     );

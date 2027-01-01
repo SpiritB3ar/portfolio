@@ -28,7 +28,7 @@ const Projects = async () => {
         { value: `${totalProjects}`, label: t.projects.statProjects },
         { value: `${allTechs.size}+`, label: t.projects.technologies },
         { value: `${allCategories.size}`, label: t.projects.statCategories },
-        { value: '4+', label: t.projects.statYears },
+        { value: '5+', label: t.projects.statYears },
     ];
 
     return (

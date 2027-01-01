@@ -15,29 +15,24 @@ interface StatsCardProps {
 
 const colorClasses = {
   blue: {
-    gradient: 'from-blue-500 to-blue-600',
-    icon: 'text-blue-600 dark:text-blue-400',
-    bg: 'bg-blue-50 dark:bg-blue-950',
+    icon: 'text-sky-600 dark:text-sky-400',
+    bg: 'bg-sky-50 dark:bg-sky-950/60',
   },
   green: {
-    gradient: 'from-green-500 to-emerald-500',
-    icon: 'text-green-600 dark:text-green-400',
-    bg: 'bg-green-50 dark:bg-green-950',
+    icon: 'text-brand-medium dark:text-brand-green',
+    bg: 'bg-brand-light/70 dark:bg-brand-green/15',
   },
   purple: {
-    gradient: 'from-purple-500 to-purple-600',
-    icon: 'text-purple-600 dark:text-purple-400',
-    bg: 'bg-purple-50 dark:bg-purple-950',
+    icon: 'text-slate-700 dark:text-slate-300',
+    bg: 'bg-slate-100 dark:bg-slate-800',
   },
   orange: {
-    gradient: 'from-orange-500 to-red-500',
-    icon: 'text-orange-600 dark:text-orange-400',
-    bg: 'bg-orange-50 dark:bg-orange-950',
+    icon: 'text-amber-600 dark:text-amber-400',
+    bg: 'bg-amber-50 dark:bg-amber-950/60',
   },
   red: {
-    gradient: 'from-red-500 to-red-600',
-    icon: 'text-red-600 dark:text-red-400',
-    bg: 'bg-red-50 dark:bg-red-950',
+    icon: 'text-rose-600 dark:text-rose-400',
+    bg: 'bg-rose-50 dark:bg-rose-950/60',
   },
 };
 

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -8,6 +7,7 @@ import { es, enUS } from "date-fns/locale";
 import { getHomeData, getProjectBySlug, getProjectNav } from "@/lib/data";
 import { serverLang, serverT } from "@/lib/i18n/server-i18n";
 import { ProjectActions } from "@/components/projects/ProjectActions";
+import { ProjectCover } from "@/components/projects/ProjectCover";
 
 const SITE_URL = "https://dranzr.com";
 
@@ -132,19 +132,16 @@ export default async function ProjectDetail({
       </header>
 
       {/* ── Cover ── */}
-      {cover && (
-        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted">
-          <Image
-            src={cover}
-            alt={project.title}
-            fill
-            sizes="(max-width: 768px) 100vw, 1100px"
-            className="object-cover"
-            preload
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#03100E]/60 via-transparent to-transparent" />
-        </div>
-      )}
+      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted">
+        <ProjectCover
+          src={cover}
+          title={project.title}
+          category={project.category}
+          tags={techs}
+          sizes="(max-width: 768px) 100vw, 1100px"
+          preload
+        />
+      </div>
 
       {/* ── Key metrics ── */}
       {metrics.length > 0 && (

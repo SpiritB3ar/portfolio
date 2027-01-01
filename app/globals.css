@@ -5,77 +5,71 @@
 @layer base {
   :root {
     /* Fonts — self-hosted via @fontsource (imported in app/layout.tsx).
-       Consumed through the Tailwind fontFamily mapping (poiret / sans / mono). */
-    --font-poiret: 'Poiret One', system-ui, sans-serif;
+       Consumed through the Tailwind fontFamily mapping (display / poiret / sans / mono). */
+    --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+    --font-poiret: var(--font-display);
     --font-open-sans: 'Open Sans Variable', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Base Colors — cool neutrals (off-white / off-black teal) */
-    --background: 180 20% 97%; /* #F6F9F9 cool off-white */
-    --foreground: 180 30% 8%; /* #0E1A1A cool near-black */
+    /* Base Colors — cool crisp paper neutrals */
+    --background: 180 18% 98%;
+    --foreground: 180 28% 9%;
 
-    /* Brand Colors - HSL values for Tailwind usage */
-    /* Deep Teal #024441 -> HSL(177, 94%, 14%) */
-    --brand-dark: 177 94% 14%;
+    /* Brand Colors — single restrained teal accent */
+    --brand-dark: 176 86% 14%;
+    --brand-medium: 176 82% 21%;
+    --brand-green: 176 84% 18%;
+    --brand-light: 176 38% 91%;
 
-    /* Medium Teal #036661 (Hover) -> HSL(177, 94%, 21%) */
-    --brand-medium: 177 94% 21%;
-
-    /* Accent — light mode uses a deep teal for AA contrast on off-white;
-       dark mode flips to a bright teal for AA contrast on near-black. */
-    --brand-green: 177 94% 17%;
-
-    /* Light Mint #DBEEED -> HSL(177, 43%, 90%) */
-    --brand-light: 177 43% 90%;
-
-    /* Standard UI Colors */
+    /* Standard UI Surfaces — cohesive cool neutral family */
     --card: 0 0% 100%;
-    --card-foreground: 180 30% 8%;
+    --card-foreground: 180 28% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 180 30% 8%;
-    --primary: 177 94% 14%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 177 43% 90%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215 18% 42%;
-    --accent: 177 43% 90%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 177 94% 14%;
-    --radius: 0.5rem;
+    --popover-foreground: 180 28% 9%;
+    --primary: 176 86% 14%;
+    --primary-foreground: 180 20% 98%;
+    --secondary: 176 28% 92%;
+    --secondary-foreground: 180 28% 12%;
+    --muted: 180 14% 94%;
+    --muted-foreground: 185 14% 38%;
+    --accent: 176 28% 92%;
+    --accent-foreground: 180 28% 12%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 180 14% 88%;
+    --input: 180 14% 86%;
+    --ring: 176 84% 18%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 171 68% 4%; /* #03100E off-black teal */
-    --foreground: 210 40% 98%;
-    
-    /* Dark Mode Brand Colors */
-    --brand-dark: 177 94% 14%; 
-    --brand-medium: 177 60% 40%;
-    --brand-green: 177 70% 50%; /* Brighter in dark mode */
-    --brand-light: 177 30% 20%;
+    /* Cohesive obsidian-teal dark surfaces (zero navy-blue clash) */
+    --background: 175 26% 5%;
+    --foreground: 175 14% 95%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 177 70% 50%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 177 70% 50%;
+    /* Dark Mode Brand Colors */
+    --brand-dark: 176 86% 14%;
+    --brand-medium: 174 58% 42%;
+    --brand-green: 174 66% 50%;
+    --brand-light: 175 28% 16%;
+
+    --card: 175 20% 8%;
+    --card-foreground: 175 14% 95%;
+    --popover: 175 22% 9%;
+    --popover-foreground: 175 14% 95%;
+    --primary: 174 66% 50%;
+    --primary-foreground: 175 30% 6%;
+    --secondary: 175 16% 13%;
+    --secondary-foreground: 175 14% 95%;
+    --muted: 175 16% 12%;
+    --muted-foreground: 175 10% 68%;
+    --accent: 175 16% 14%;
+    --accent-foreground: 175 14% 95%;
+    --destructive: 0 65% 42%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 175 15% 17%;
+    --input: 175 15% 19%;
+    --ring: 174 66% 50%;
   }
 }
 
@@ -84,17 +78,19 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 }
 
 @layer components {
-  /* Shared visible focus ring for cinematic dark/light interactive elements */
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
-  /* Press feedback: exact transition props, instant-feel 160ms (pair with active:scale-*) */
   .pressable {
     transition-property: transform, border-color, background-color, color, box-shadow;
     transition-duration: 160ms;
@@ -103,26 +99,8 @@
 }
 
 @layer utilities {
-  /* Keep anchored sections (#about, #featured) clear of the fixed header */
   .scroll-anchor {
-    scroll-margin-top: 7rem;
-  }
-
-  /* Film-grain overlay — inline SVG turbulence, no asset file */
-  .grain::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.06;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 160px 160px;
-  }
-  .dark .grain::after {
-    opacity: 0.12;
-    mix-blend-mode: soft-light;
+    scroll-margin-top: 6rem;
   }
 
   /* Edge fade for the tech marquee */
@@ -130,15 +108,15 @@
     -webkit-mask-image: linear-gradient(
       to right,
       transparent,
-      #000 12%,
-      #000 88%,
+      #000 10%,
+      #000 90%,
       transparent
     );
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 12%,
-      #000 88%,
+      #000 10%,
+      #000 90%,
       transparent
     );
   }
