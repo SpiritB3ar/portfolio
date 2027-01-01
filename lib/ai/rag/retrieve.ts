@@ -1,30 +1,36 @@
 import {
     RAG_MAX_CONTEXT_CHARS,
+    getRagLexicalWeight,
     getRagMinScore,
     getRagRecallK,
-    getRagRerankMinScore,
-    getRagRerankModel,
-    getRagRerankRelativeCutoff,
+    getRagRelativeCutoff,
     getRagTopK,
     isRagEnabled,
-    isRagRerankEnabled,
 } from "./config";
-import { rerankTexts } from "./rerank";
+import { lexicalScore } from "./lexical";
 import { embedTexts, getRagBindings } from "./vectorize";
 
 /**
- * Semantic retrieval for the recruiter assistant (RAG).
+ * Hybrid retrieval for the recruiter assistant (RAG).
  *
- * Two-stage pipeline:
- *   1. embed the query with `@cf/baai/bge-m3` and recall a wide candidate
- *      pool from Vectorize (`RAG_RECALL_K`),
- *   2. rerank those candidates with a Workers AI cross-encoder
- *      (`@cf/baai/bge-reranker-base`) and keep the top `RAG_TOP_K` chunks
- *      whose relevance clears `RAG_RERANK_MIN_SCORE`.
+ *   1. Embed the query with `@cf/baai/bge-m3` and recall a wide candidate
+ *      pool from Vectorize (`RAG_RECALL_K`, cosine >= `RAG_MIN_SCORE`).
+ *   2. Re-rank those candidates with a deterministic lexical boost computed
+ *      from the stored metadata (`type`, `title`, `slug`, `text`):
+ *      `finalScore = vectorScore + lexicalWeight * lexicalScore`. This keeps
+ *      the multilingual semantic recall while lifting chunks that literally
+ *      mention what the recruiter asked for.
+ *   3. Keep the top `RAG_TOP_K` chunks whose final score is at least
+ *      `topFinalScore * RAG_RELATIVE_CUTOFF`, so a clearly dominant answer
+ *      (e.g. contact links) is not diluted by loosely related chunks.
  *
- * Degrades gracefully: if reranking is disabled or the rerank call fails, the
- * vector-score ordering is used (still RAG). If retrieval itself yields
- * nothing, callers get `null` and fall back to the full static profile.
+ * Why not a cross-encoder reranker: Workers AI's only reranker
+ * (`@cf/baai/bge-reranker-base`) is trained for English/Chinese and degraded
+ * ranking on this mostly-Spanish profile, while adding cost and latency. The
+ * lexical stage costs nothing and works for both languages.
+ *
+ * Degrades gracefully: if retrieval yields nothing or fails, callers get
+ * `null` and fall back to the full static profile context.
  */
 
 export interface RetrievedChunk {
@@ -35,23 +41,20 @@ export interface RetrievedChunk {
     slug: string | null;
     text: string;
     vectorScore: number;
-    rerankScore: number | null;
-    rerankRelevance: number | null;
+    lexicalScore: number;
+    finalScore: number;
 }
 
 export interface RetrievalResult {
-    /** Candidate pool recalled from Vectorize, before reranking/top-K. */
+    /** Candidate pool recalled from Vectorize, best final score first. */
     candidates: RetrievedChunk[];
     /** Chunks selected for the prompt, best first. */
     chunks: RetrievedChunk[];
-    rerankUsed: boolean;
-    rerankError: string | null;
     /** Non-null when nothing usable was retrieved. */
     reason: string | null;
 }
 
 let warnedUnavailable = false;
-let warnedRerankFailure = false;
 
 function metadataString(meta: Record<string, unknown> | undefined, key: string): string {
     const value = meta?.[key];
@@ -61,8 +64,6 @@ function metadataString(meta: Record<string, unknown> | undefined, key: string):
 const emptyResult = (reason: string): RetrievalResult => ({
     candidates: [],
     chunks: [],
-    rerankUsed: false,
-    rerankError: null,
     reason,
 });
 
@@ -88,16 +89,15 @@ export async function runRetrieval(rawQuery: string): Promise<RetrievalResult> {
         return emptyResult("bindings_unavailable");
     }
 
-    const rerankEnabled = isRagRerankEnabled();
     const topK = getRagTopK();
-    const recallK = rerankEnabled ? getRagRecallK() : topK;
+    const lexicalWeight = getRagLexicalWeight();
 
     const [vector] = await embedTexts(bindings.ai, [q]);
     if (!vector) return emptyResult("embedding_failed");
 
     const minScore = getRagMinScore();
     const result = await bindings.vectorize.query(vector, {
-        topK: recallK,
+        topK: getRagRecallK(),
         returnMetadata: "all",
     });
 
@@ -109,75 +109,34 @@ export async function runRetrieval(rawQuery: string): Promise<RetrievalResult> {
         const text = metadataString(meta, "text").trim();
         if (!text || seenText.has(text)) continue;
         seenText.add(text);
-        candidates.push({
-            id: match.id,
-            docId: metadataString(meta, "docId"),
+        const chunk = {
             type: metadataString(meta, "type"),
             title: metadataString(meta, "title"),
             slug: metadataString(meta, "slug") || null,
             text,
+        };
+        const lexical = lexicalScore(q, chunk);
+        candidates.push({
+            id: match.id,
+            docId: metadataString(meta, "docId"),
+            ...chunk,
             vectorScore: match.score,
-            rerankScore: null,
-            rerankRelevance: null,
+            lexicalScore: lexical,
+            finalScore: match.score + lexicalWeight * lexical,
         });
     }
-    candidates.sort((a, b) => b.vectorScore - a.vectorScore);
+    candidates.sort((a, b) => b.finalScore - a.finalScore);
     if (!candidates.length) return emptyResult("no_matches");
 
-    let selected: RetrievedChunk[];
-    let rerankUsed = false;
-    let rerankError: string | null = null;
-
-    if (rerankEnabled && candidates.length > 1) {
-        try {
-            const scores = await rerankTexts(
-                bindings.ai,
-                q,
-                candidates.map((c) => c.text)
-            );
-            const byIndex = new Map(scores.map((s) => [s.index, s]));
-            for (let index = 0; index < candidates.length; index++) {
-                const candidate = candidates[index];
-                const score = byIndex.get(index);
-                if (!score) continue;
-                candidate.rerankScore = score.score;
-                candidate.rerankRelevance = score.relevance;
-            }
-            // Filter at max(absolute floor, topRelevance * relative cutoff):
-            // the reranker's calibrated probabilities are small in absolute
-            // terms, but the gap between relevant and noise chunks is large.
-            const scored = candidates.filter((c) => c.rerankScore !== null);
-            let topRelevance = 0;
-            for (const c of scored) {
-                topRelevance = Math.max(topRelevance, c.rerankRelevance ?? 0);
-            }
-            const threshold = Math.max(
-                getRagRerankMinScore(),
-                topRelevance * getRagRerankRelativeCutoff()
-            );
-            selected = scored
-                .filter((c) => (c.rerankRelevance ?? 0) >= threshold)
-                .sort((a, b) => (b.rerankScore ?? -Infinity) - (a.rerankScore ?? -Infinity))
-                .slice(0, topK);
-            rerankUsed = true;
-        } catch (error) {
-            rerankError = error instanceof Error ? error.message : String(error);
-            if (!warnedRerankFailure) {
-                warnedRerankFailure = true;
-                console.warn("RAG rerank failed; falling back to vector order", error);
-            }
-            selected = candidates.slice(0, topK);
-        }
-    } else {
-        selected = candidates.slice(0, topK);
-    }
+    const cutoff = candidates[0].finalScore * getRagRelativeCutoff();
+    const chunks = candidates
+        .filter((c) => c.finalScore >= cutoff)
+        .slice(0, topK);
 
     return {
         candidates,
-        chunks: selected,
-        rerankUsed,
-        rerankError,
-        reason: selected.length ? null : "below_threshold",
+        chunks,
+        reason: chunks.length ? null : "below_threshold",
     };
 }
 
@@ -197,10 +156,8 @@ export function getRetrievalConfig() {
         topK: getRagTopK(),
         minScore: getRagMinScore(),
         recallK: getRagRecallK(),
-        rerankEnabled: isRagRerankEnabled(),
-        rerankModel: getRagRerankModel(),
-        rerankMinScore: getRagRerankMinScore(),
-        rerankRelativeCutoff: getRagRerankRelativeCutoff(),
+        lexicalWeight: getRagLexicalWeight(),
+        relativeCutoff: getRagRelativeCutoff(),
     };
 }
 

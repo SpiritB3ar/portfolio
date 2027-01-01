@@ -11,10 +11,10 @@ import { getRagBindings } from "@/lib/ai/rag/vectorize";
  * GET /api/rag/search?q=... — admin-only retrieval diagnostics.
  *
  * Runs the exact pipeline used by the assistant (embed → Vectorize recall →
- * rerank → top-K) and returns the candidate scores so thresholds can be tuned
- * against real questions. GETs bypass the root proxy, so the admin key is
- * checked here directly. Does not return full chunk texts, only metadata and
- * a short preview.
+ * hybrid lexical re-rank → relative cutoff) and returns the candidate scores
+ * so the weights can be tuned against real questions. GETs bypass the root
+ * proxy, so the admin key is checked here directly. Does not return full chunk
+ * texts, only metadata and a short preview.
  */
 export async function GET(request: NextRequest) {
     const apiKey = request.headers.get("x-api-key");
@@ -41,8 +41,6 @@ export async function GET(request: NextRequest) {
         return ok({
             query: q,
             config: getRetrievalConfig(),
-            rerankUsed: result.rerankUsed,
-            rerankError: result.rerankError,
             reason: result.reason,
             contextChars: context?.length ?? 0,
             candidates: result.candidates.map((c) => ({
@@ -50,9 +48,8 @@ export async function GET(request: NextRequest) {
                 type: c.type,
                 title: c.title,
                 vectorScore: Number(c.vectorScore.toFixed(4)),
-                rerankScore: c.rerankScore === null ? null : Number(c.rerankScore.toFixed(4)),
-                rerankRelevance:
-                    c.rerankRelevance === null ? null : Number(c.rerankRelevance.toFixed(4)),
+                lexicalScore: Number(c.lexicalScore.toFixed(4)),
+                finalScore: Number(c.finalScore.toFixed(4)),
                 selected: selectedIds.has(c.id),
                 preview: c.text.slice(0, 140),
             })),
