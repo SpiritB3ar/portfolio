@@ -82,10 +82,24 @@ model Project {
   category     String?
   technologies String[]
   publishedAt  Date?
+  metrics      ProjectMetric[]
   createdAt    temporal.createdAt()
   updatedAt    temporal.updatedAt()
 
   @@map("Project")
+}
+
+model ProjectMetric {
+  id        ObjectId @id @map("_id")
+  value     String
+  label     String
+  order     Int32
+  projectId ObjectId
+  project   Project  @relation(fields: [projectId], references: [id])
+  createdAt temporal.createdAt()
+  updatedAt temporal.updatedAt()
+
+  @@map("ProjectMetric")
 }
 
 model ProjectTool {
@@ -142,4 +156,22 @@ model Education {
   updatedAt   temporal.updatedAt()
 
   @@map("Education")
+}
+
+// Singleton document tracking the last RAG (Vectorize) reindex run.
+// `lastRunAt` only moves on success; the scheduled job gates on it.
+model RagIndexState {
+  id             ObjectId @id @map("_id")
+  lastRunAt      Date?
+  lastAttemptAt  Date?
+  status         String
+  embeddingModel String?
+  documents      Int32
+  chunks         Int32
+  chunkIds       String[]
+  lastError      String?
+  createdAt      temporal.createdAt()
+  updatedAt      temporal.updatedAt()
+
+  @@map("RagIndexState")
 }

@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-mongo/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'111d0e564935d7d182e835414e8f203f79eaffc828ad07a00835f4e26757bf86'>;
+  StorageHashBase<'2510836b419f431dee652d07aca4bea35ea54b4750633fb72be3e8ba095592e8'>;
 export type ExecutionHash =
-  ExecutionHashBase<'4e35f2c2471efb42a1fae25db232fb98605617770ef567a1a75ad6e10e4c707f'>;
+  ExecutionHashBase<'041c6477255d4c5085387a709e872ce0f392e31f1f633799f78b7c1323700887'>;
 export type ProfileHash =
   ProfileHashBase<'251b3ce23f6c9f561892e7c1af9d2cc941a13d64ba1aa7226b90036b09568cc3'>;
 
@@ -88,6 +88,15 @@ export type FieldOutputTypes = {
       readonly toolIDs: ReadonlyArray<CodecTypes['mongo/objectId@1']['output']>;
       readonly updatedAt: CodecTypes['mongo/date@1']['output'];
     };
+    readonly ProjectMetric: {
+      readonly _id: CodecTypes['mongo/objectId@1']['output'];
+      readonly createdAt: CodecTypes['mongo/date@1']['output'];
+      readonly label: CodecTypes['mongo/string@1']['output'];
+      readonly order: CodecTypes['mongo/int32@1']['output'];
+      readonly projectId: CodecTypes['mongo/objectId@1']['output'];
+      readonly updatedAt: CodecTypes['mongo/date@1']['output'];
+      readonly value: CodecTypes['mongo/string@1']['output'];
+    };
     readonly ProjectTool: {
       readonly _id: CodecTypes['mongo/objectId@1']['output'];
       readonly createdAt: CodecTypes['mongo/date@1']['output'];
@@ -95,6 +104,19 @@ export type FieldOutputTypes = {
       readonly image: CodecTypes['mongo/string@1']['output'];
       readonly name: CodecTypes['mongo/string@1']['output'];
       readonly projectIDs: ReadonlyArray<CodecTypes['mongo/objectId@1']['output']>;
+      readonly updatedAt: CodecTypes['mongo/date@1']['output'];
+    };
+    readonly RagIndexState: {
+      readonly _id: CodecTypes['mongo/objectId@1']['output'];
+      readonly chunkIds: ReadonlyArray<CodecTypes['mongo/string@1']['output']>;
+      readonly chunks: CodecTypes['mongo/int32@1']['output'];
+      readonly createdAt: CodecTypes['mongo/date@1']['output'];
+      readonly documents: CodecTypes['mongo/int32@1']['output'];
+      readonly embeddingModel: CodecTypes['mongo/string@1']['output'] | null;
+      readonly lastAttemptAt: CodecTypes['mongo/date@1']['output'] | null;
+      readonly lastError: CodecTypes['mongo/string@1']['output'] | null;
+      readonly lastRunAt: CodecTypes['mongo/date@1']['output'] | null;
+      readonly status: CodecTypes['mongo/string@1']['output'];
       readonly updatedAt: CodecTypes['mongo/date@1']['output'];
     };
     readonly Skill: {
@@ -200,6 +222,15 @@ export type FieldInputTypes = {
       readonly toolIDs: ReadonlyArray<CodecTypes['mongo/objectId@1']['input']>;
       readonly updatedAt: CodecTypes['mongo/date@1']['input'];
     };
+    readonly ProjectMetric: {
+      readonly _id: CodecTypes['mongo/objectId@1']['input'];
+      readonly createdAt: CodecTypes['mongo/date@1']['input'];
+      readonly label: CodecTypes['mongo/string@1']['input'];
+      readonly order: CodecTypes['mongo/int32@1']['input'];
+      readonly projectId: CodecTypes['mongo/objectId@1']['input'];
+      readonly updatedAt: CodecTypes['mongo/date@1']['input'];
+      readonly value: CodecTypes['mongo/string@1']['input'];
+    };
     readonly ProjectTool: {
       readonly _id: CodecTypes['mongo/objectId@1']['input'];
       readonly createdAt: CodecTypes['mongo/date@1']['input'];
@@ -207,6 +238,19 @@ export type FieldInputTypes = {
       readonly image: CodecTypes['mongo/string@1']['input'];
       readonly name: CodecTypes['mongo/string@1']['input'];
       readonly projectIDs: ReadonlyArray<CodecTypes['mongo/objectId@1']['input']>;
+      readonly updatedAt: CodecTypes['mongo/date@1']['input'];
+    };
+    readonly RagIndexState: {
+      readonly _id: CodecTypes['mongo/objectId@1']['input'];
+      readonly chunkIds: ReadonlyArray<CodecTypes['mongo/string@1']['input']>;
+      readonly chunks: CodecTypes['mongo/int32@1']['input'];
+      readonly createdAt: CodecTypes['mongo/date@1']['input'];
+      readonly documents: CodecTypes['mongo/int32@1']['input'];
+      readonly embeddingModel: CodecTypes['mongo/string@1']['input'] | null;
+      readonly lastAttemptAt: CodecTypes['mongo/date@1']['input'] | null;
+      readonly lastError: CodecTypes['mongo/string@1']['input'] | null;
+      readonly lastRunAt: CodecTypes['mongo/date@1']['input'] | null;
+      readonly status: CodecTypes['mongo/string@1']['input'];
       readonly updatedAt: CodecTypes['mongo/date@1']['input'];
     };
     readonly Skill: {
@@ -317,7 +361,19 @@ export namespace Models {
     title: CodecTypes['mongo/string@1']['output'];
     toolIDs: ReadonlyArray<CodecTypes['mongo/objectId@1']['output']>;
     updatedAt: CodecTypes['mongo/date@1']['output'];
-    readonly [RelationKeys]?: never;
+    metrics: unbound_ProjectMetric[];
+    readonly [RelationKeys]?: 'metrics';
+  };
+  export type unbound_ProjectMetric = {
+    _id: CodecTypes['mongo/objectId@1']['output'];
+    createdAt: CodecTypes['mongo/date@1']['output'];
+    label: CodecTypes['mongo/string@1']['output'];
+    order: CodecTypes['mongo/int32@1']['output'];
+    projectId: CodecTypes['mongo/objectId@1']['output'];
+    updatedAt: CodecTypes['mongo/date@1']['output'];
+    value: CodecTypes['mongo/string@1']['output'];
+    project: unbound_Project;
+    readonly [RelationKeys]?: 'project';
   };
   export type unbound_ProjectTool = {
     _id: CodecTypes['mongo/objectId@1']['output'];
@@ -326,6 +382,20 @@ export namespace Models {
     image: CodecTypes['mongo/string@1']['output'];
     name: CodecTypes['mongo/string@1']['output'];
     projectIDs: ReadonlyArray<CodecTypes['mongo/objectId@1']['output']>;
+    updatedAt: CodecTypes['mongo/date@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
+  export type unbound_RagIndexState = {
+    _id: CodecTypes['mongo/objectId@1']['output'];
+    chunkIds: ReadonlyArray<CodecTypes['mongo/string@1']['output']>;
+    chunks: CodecTypes['mongo/int32@1']['output'];
+    createdAt: CodecTypes['mongo/date@1']['output'];
+    documents: CodecTypes['mongo/int32@1']['output'];
+    embeddingModel: CodecTypes['mongo/string@1']['output'] | null;
+    lastAttemptAt: CodecTypes['mongo/date@1']['output'] | null;
+    lastError: CodecTypes['mongo/string@1']['output'] | null;
+    lastRunAt: CodecTypes['mongo/date@1']['output'] | null;
+    status: CodecTypes['mongo/string@1']['output'];
     updatedAt: CodecTypes['mongo/date@1']['output'];
     readonly [RelationKeys]?: never;
   };
@@ -383,7 +453,9 @@ export declare const models: {
     Experience: Models.unbound_Experience;
     ExperienceInput: Models.unbound_ExperienceInput;
     Project: Models.unbound_Project;
+    ProjectMetric: Models.unbound_ProjectMetric;
     ProjectTool: Models.unbound_ProjectTool;
+    RagIndexState: Models.unbound_RagIndexState;
     Skill: Models.unbound_Skill;
     SkillCategory: Models.unbound_SkillCategory;
     UserDetail: Models.unbound_UserDetail;
@@ -590,6 +662,36 @@ type ContractBase = Omit<
                 readonly validationLevel: 'strict';
               };
             };
+            readonly ProjectMetric: {
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'objectId' };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly label: { readonly bsonType: 'string' };
+                    readonly order: { readonly bsonType: 'int' };
+                    readonly projectId: { readonly bsonType: 'objectId' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly value: { readonly bsonType: 'string' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'createdAt',
+                    'label',
+                    'order',
+                    'projectId',
+                    'updatedAt',
+                    'value',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
             readonly ProjectTool: {
               readonly indexes: readonly [
                 {
@@ -622,6 +724,43 @@ type ContractBase = Omit<
                     'image',
                     'name',
                     'projectIDs',
+                    'updatedAt',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
+            readonly RagIndexState: {
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'objectId' };
+                    readonly chunkIds: {
+                      readonly bsonType: 'array';
+                      readonly items: { readonly bsonType: 'string' };
+                    };
+                    readonly chunks: { readonly bsonType: 'int' };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly documents: { readonly bsonType: 'int' };
+                    readonly embeddingModel: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly lastAttemptAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly lastError: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly lastRunAt: { readonly bsonType: readonly ['null', 'date'] };
+                    readonly status: { readonly bsonType: 'string' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'chunkIds',
+                    'chunks',
+                    'createdAt',
+                    'documents',
+                    'status',
                     'updatedAt',
                   ];
                 };
@@ -802,9 +941,17 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Project';
     };
+    readonly ProjectMetric: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'ProjectMetric';
+    };
     readonly ProjectTool: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'ProjectTool';
+    };
+    readonly RagIndexState: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'RagIndexState';
     };
     readonly Skill: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Skill' };
     readonly SkillCategory: {
@@ -1079,8 +1226,67 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly metrics: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'ProjectMetric';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['_id'];
+                  readonly targetFields: readonly ['projectId'];
+                };
+              };
+            };
             readonly storage: { readonly collection: 'Project' };
+          };
+          readonly ProjectMetric: {
+            readonly fields: {
+              readonly _id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly projectId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+            };
+            readonly relations: {
+              readonly project: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Project';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['projectId'];
+                  readonly targetFields: readonly ['_id'];
+                };
+              };
+            };
+            readonly storage: { readonly collection: 'ProjectMetric' };
           };
           readonly ProjectTool: {
             readonly fields: {
@@ -1116,6 +1322,57 @@ type ContractBase = Omit<
             };
             readonly relations: Record<string, never>;
             readonly storage: { readonly collection: 'ProjectTool' };
+          };
+          readonly RagIndexState: {
+            readonly fields: {
+              readonly _id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly chunkIds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly chunks: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly documents: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly embeddingModel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly lastAttemptAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly lastError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly lastRunAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: { readonly collection: 'RagIndexState' };
           };
           readonly Skill: {
             readonly fields: {
@@ -1388,6 +1645,23 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'ProjectMetric';
+            readonly field: 'createdAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ProjectMetric';
+            readonly field: 'updatedAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'ProjectTool';
             readonly field: 'createdAt';
             readonly namespace: '__unbound__';
@@ -1398,6 +1672,23 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'ProjectTool';
+            readonly field: 'updatedAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RagIndexState';
+            readonly field: 'createdAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RagIndexState';
             readonly field: 'updatedAt';
             readonly namespace: '__unbound__';
           };

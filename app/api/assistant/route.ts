@@ -84,7 +84,15 @@ export async function POST(request: NextRequest) {
             return fail(503, "Assistant is not configured yet. Please contact via the links on this page.");
         }
 
-        const system = await buildSystemMessage(data.lang ?? "en");
+        // Retrieval query: last two user turns, so follow-ups ("and that
+        // project?") still carry the topic they refer to.
+        const query = data.messages
+            .filter((m) => m.role === "user")
+            .slice(-2)
+            .map((m) => m.content.trim())
+            .filter(Boolean)
+            .join("\n");
+        const system = await buildSystemMessage(data.lang ?? "en", query);
         const messages: ChatMessage[] = [system, ...data.messages];
 
         const provider = getProvider();

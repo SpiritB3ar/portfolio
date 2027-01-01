@@ -24,8 +24,16 @@
       "model": "Project",
       "namespace": "__unbound__"
     },
+    "ProjectMetric": {
+      "model": "ProjectMetric",
+      "namespace": "__unbound__"
+    },
     "ProjectTool": {
       "model": "ProjectTool",
+      "namespace": "__unbound__"
+    },
+    "RagIndexState": {
+      "model": "RagIndexState",
       "namespace": "__unbound__"
     },
     "Skill": {
@@ -476,9 +484,99 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "metrics": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "_id"
+                  ],
+                  "targetFields": [
+                    "projectId"
+                  ]
+                },
+                "to": {
+                  "model": "ProjectMetric",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
             "storage": {
               "collection": "Project"
+            }
+          },
+          "ProjectMetric": {
+            "fields": {
+              "_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "value": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "project": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "projectId"
+                  ],
+                  "targetFields": [
+                    "_id"
+                  ]
+                },
+                "to": {
+                  "model": "Project",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "collection": "ProjectMetric"
             }
           },
           "ProjectTool": {
@@ -539,6 +637,94 @@
             "relations": {},
             "storage": {
               "collection": "ProjectTool"
+            }
+          },
+          "RagIndexState": {
+            "fields": {
+              "_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              },
+              "chunkIds": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "chunks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "documents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "embeddingModel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastAttemptAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastError": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastRunAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "RagIndexState"
             }
           },
           "Skill": {
@@ -1189,6 +1375,50 @@
                 "validationLevel": "strict"
               }
             },
+            "ProjectMetric": {
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "label": {
+                      "bsonType": "string"
+                    },
+                    "order": {
+                      "bsonType": "int"
+                    },
+                    "projectId": {
+                      "bsonType": "objectId"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "value": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "label",
+                    "order",
+                    "projectId",
+                    "updatedAt",
+                    "value"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
             "ProjectTool": {
               "indexes": [
                 {
@@ -1240,6 +1470,77 @@
                     "image",
                     "name",
                     "projectIDs",
+                    "updatedAt"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "RagIndexState": {
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "chunkIds": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
+                    "chunks": {
+                      "bsonType": "int"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "documents": {
+                      "bsonType": "int"
+                    },
+                    "embeddingModel": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "lastAttemptAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "lastError": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "lastRunAt": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "status": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "chunkIds",
+                    "chunks",
+                    "createdAt",
+                    "documents",
+                    "status",
                     "updatedAt"
                   ]
                 },
@@ -1484,10 +1785,10 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "111d0e564935d7d182e835414e8f203f79eaffc828ad07a00835f4e26757bf86"
+    "storageHash": "2510836b419f431dee652d07aca4bea35ea54b4750633fb72be3e8ba095592e8"
   },
   "execution": {
-    "executionHash": "4e35f2c2471efb42a1fae25db232fb98605617770ef567a1a75ad6e10e4c707f",
+    "executionHash": "041c6477255d4c5085387a709e872ce0f392e31f1f633799f78b7c1323700887",
     "mutations": {
       "defaults": [
         {
@@ -1626,6 +1927,32 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "ProjectMetric",
+            "field": "createdAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProjectMetric",
+            "field": "updatedAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "ProjectTool",
             "field": "createdAt",
             "namespace": "__unbound__"
@@ -1642,6 +1969,32 @@
           },
           "ref": {
             "entry": "ProjectTool",
+            "field": "updatedAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "RagIndexState",
+            "field": "createdAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "RagIndexState",
             "field": "updatedAt",
             "namespace": "__unbound__"
           }

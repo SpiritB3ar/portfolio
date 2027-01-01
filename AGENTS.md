@@ -9,7 +9,7 @@ Portfolio personal Next.js 16 (App Router, React 19) con:
 - Render público server-side (Home, About, Experience, Projects).
 - UI de autoría/admin (`/admin`).
 - Contenido multilingüe (en/es) con i18n propio (no next-intl).
-- MongoDB + Prisma, y un asistente de reclutadores (Gemini + RAG estático) montado como shell AI-first (⌘K + chat).
+- MongoDB + Prisma, y un asistente de reclutadores (Gemini/Workers AI + RAG real con Cloudflare Vectorize) montado como shell AI-first (⌘K + chat).
 
 ## Comandos
 
@@ -42,7 +42,10 @@ No existe `API_URL` (sin prefijo público) — docs que la mencionan están mal.
 
 ### Asistente (capa `lib/ai/`)
 
-- RAG **estático**: contexto completo de perfil (~7KB) cacheado 5 min, límite ~12k. No vectorizar.
+- RAG **real** (`lib/ai/rag/`): corpus desde Prisma (`corpus.ts`, fuente única con el contexto estático) → embeddings Workers AI (`@cf/baai/bge-m3`, 1024 dims, multilingüe) → Vectorize (binding `VECTORIZE`, índice `portfolio-rag`). En cada mensaje se recuperan top-K chunks (`RAG_TOP_K`, `RAG_MIN_SCORE`) y solo esos alimentan el prompt. Si `RAG_ENABLED=false`, faltan bindings (local) o falla el retrieval → fallback al contexto estático completo cacheado 5 min (~12k max).
+- Reindexado: `POST /api/rag/reindex` (admin `x-api-key`; `?ifDue=1` aplica el intervalo). Idempotente: upsert de chunks con IDs deterministas (`<doc>:<n>`) y prune vía manifiesto `RagIndexState.chunkIds` en Mongo (el binding no tiene list-vectors). Estado singleton en colección `RagIndexState`; `GET /api/rag/status` (admin) lo expone.
+- Job semanal configurable: `worker.ts` (custom worker OpenNext, `main` en wrangler.jsonc) añade `scheduled` al `fetch` generado; cron diario `0 4 * * *` → self-fetch con `WORKER_SELF_REFERENCE` a `/api/rag/reindex?ifDue=1`. La cadencia real la decide `RAG_REFRESH_INTERVAL_HOURS` (default 168; env var de Worker sin redeploy; `0` = cada tick). Otras vars: `RAG_ENABLED`, `RAG_EMBEDDING_MODEL`, `RAG_TOP_K`, `RAG_MIN_SCORE` (ver `.env.example`).
+- Crear el índice una vez (dims fijas; si cambia el modelo, recrear): `npx wrangler vectorize create portfolio-rag --dimensions=1024 --metric=cosine`.
 - Modelo por defecto `gemini-3.8-flash`; provider agnóstico (`provider.ts` factory) por si llega Cloudflare después.
 - Prompt en **primera persona** ("eres el dueño del portfolio"), respuestas 1-4 frases, idioma según UI.
 - `renderInline` en `RecruiterChat.tsx` acepta `**bold**`, `[label](https://…)` **y rutas relativas `/…`** (con `next/link`) — el chat es la navegación. Las rutas internas pasan por la allowlist `INTERNAL_ROUTES` (`/`, `/about`, `/experience`, `/projects`, `/ai`) vía `resolveInternalHref`: todo lo demás se renderiza como texto plano, porque el modelo alucinaba links internos inexistentes (`/SKILLS`) que provocaban 404 de prefetch.
@@ -146,6 +149,8 @@ Lecturas públicas van directo a Prisma (sin HTTP, prerenderizables). Mutaciones
 - Custom domain NO usar: el apex tiene registros DNS gestionados externamente, así que `custom_domain: true` falla. Va por `routes` con `zone_name`. Nunca declarar `workers_dev: false` sin querer: un deploy parcial con custom domain lo apagó una vez y tumbó el subdominio.
 - `next.config.js` `images.qualities: [75, 90]` (Next 16 exige allowlist de quality); el retrato del hero usa `quality={90}` + `preload` (`priority` está deprecado en Next 16). Cloudflare Images re-encoda: sirve WebP (~150KB) con `Vary: Accept`.
 - Adapter + `wrangler.jsonc` (R2 `portfolio-opennext-cache` creado, binding `AI`, `nodejs_compat`). Proxy (`proxy.ts`) incluido en el bundle.
+- `main` es `./worker.ts` (custom worker OpenNext): reusa `fetch` del `.open-next/worker.js` generado, re-exporta los DOs y añade `scheduled` para el cron diario del RAG (`triggers.crons`). No volver a `main: .open-next/worker.js` sin mover el cron a otro sitio. Para probar el scheduled en local: `pnpm preview` y `curl "http://localhost:8787/__scheduled?cron=0+4+*+*+*"` (o `wrangler dev --test-scheduled`).
+- RAG en Workers: binding `VECTORIZE` → índice `portfolio-rag` (1024 dims, cosine, `bge-m3`). El cron llama a `POST /api/rag/reindex?ifDue=1` vía `WORKER_SELF_REFERENCE` con `x-api-key: ADMIN_API_KEY`; el gate de frecuencia vive en la ruta + colección Mongo `RagIndexState`. El binding de Vectorize no expone list-vectors, por eso el prune usa el manifiesto `chunkIds` guardado en Mongo.
 - Asistente con Workers AI: `AI_PROVIDER=cloudflare` usa `lib/ai/cloudflare.ts` (**Llama 3.3 70B** `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, override con `CLOUDFLARE_AI_MODEL`); verificado en prod con respuesta real. ~127 neurons/mensaje → ~75 msgs/día gratis.
 - Dictado en Workers: `lib/ai/transcribe.ts` usa el mismo binding `AI` con `@cf/openai/whisper-large-v3-turbo` (lee `transcription_info.text` y el `text` del whisper antiguo). Verificado en prod con audio es-MX real.
 - BD en Workers: Prisma 8 usa el driver `mongodb` directo (verificado en prod contra Atlas). Accelerate **no soporta MongoDB**; el worker usa `DATABASE_URL` normal vía `wrangler secret put` (ya subidos `DATABASE_URL` + `ADMIN_API_KEY`).
