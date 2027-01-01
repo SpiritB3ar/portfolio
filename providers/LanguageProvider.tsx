@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, startTransition, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Locale, dictionary } from '@/lib/i18n/dictionary';
 
@@ -22,11 +22,18 @@ export function LanguageProvider({
   const [lang, setLang] = useState<Locale>(initialLang);
   const router = useRouter();
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const changeLanguage = (newLang: Locale) => {
-    // Set cookie
-    document.cookie = `NEXT_LOCALE=${newLang}; path=/; max-age=31536000`;
+    if (newLang === lang) return;
+    document.cookie = `NEXT_LOCALE=${newLang}; path=/; max-age=31536000; SameSite=Lax`;
+    document.documentElement.lang = newLang;
     setLang(newLang);
-    router.refresh(); 
+    startTransition(() => {
+      router.refresh();
+    });
   };
 
   const t = dictionary[lang];

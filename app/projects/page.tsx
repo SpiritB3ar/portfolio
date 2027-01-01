@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import ProjectCard from '@/components/projects/ProjectCard'
 import { getProjects } from '@/lib/data'
 import { ProjectsHeader } from '@/components/projects/ProjectsHeader'
+import { ProjectsCatalog } from '@/components/projects/ProjectsCatalog'
 import { serverT } from '@/lib/i18n/server-i18n'
 
 export const metadata: Metadata = {
@@ -48,38 +48,8 @@ const Projects = async () => {
                 ))}
             </div>
 
-            {/* Projects Grid */}
-            <div className="space-y-8">
-                <div className="flex items-end justify-between">
-                    <div className="flex items-center gap-4">
-                        <span className="h-px w-12 bg-border" />
-                        <h2 className="font-poiret text-3xl font-bold text-foreground sm:text-4xl">
-                            {t.projects.allTitle}
-                        </h2>
-                    </div>
-                    <p className="font-mono text-xs text-muted-foreground">
-                        {totalProjects} {t.projects.countLabel}
-                    </p>
-                </div>
-
-                {projects && projects.length > 0 && (
-                    <ProjectCard project={projects[0]} index={0} isNew featured />
-                )}
-
-                {projects && projects.length > 1 && (
-                    <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2">
-                        {projects.slice(1).map((item, i) => (
-                            <ProjectCard key={item.id || i + 1} project={item} index={i + 1} />
-                        ))}
-                    </div>
-                )}
-
-                {totalProjects === 0 && (
-                    <div className="rounded-2xl border border-dashed border-border py-16 text-center">
-                        <p className="text-muted-foreground">{t.projects.empty}</p>
-                    </div>
-                )}
-            </div>
+            {/* Filterable Projects Catalog */}
+            <ProjectsCatalog projects={projects || []} />
         </div>
     )
 }

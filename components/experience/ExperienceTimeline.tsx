@@ -63,7 +63,7 @@ const ExperienceRow = ({ item }: { item: ExperiencePathProps }) => {
             <div className="space-y-3 md:col-span-4">
                 <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                        {startLabel} · {endLabel}
+                        {item.endDate ? `${startLabel} · ${endLabel}` : startLabel}
                     </span>
                     {!item.endDate && (
                         <span className="inline-flex items-center gap-1.5 rounded-md border border-brand-green/30 bg-brand-green/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-medium dark:text-brand-green">

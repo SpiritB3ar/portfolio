@@ -34,7 +34,7 @@ export function ProjectCover({
 
     if (hasImage && src) {
         return (
-            <div className={`relative h-full w-full overflow-hidden bg-muted ${className}`}>
+            <div className={`absolute inset-0 overflow-hidden bg-muted ${className}`}>
                 <Image
                     src={src}
                     alt={title}
@@ -59,7 +59,7 @@ export function ProjectCover({
 
     return (
         <div
-            className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-dark/95 via-card to-background p-6 sm:p-8 ${className}`}
+            className={`absolute inset-0 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-dark/95 via-card to-background p-6 sm:p-8 ${className}`}
         >
             {/* Subtle architectural corner geometry */}
             <div

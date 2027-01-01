@@ -102,8 +102,10 @@ const ProjectCard = ({
                         type="button"
                         onClick={(e) => {
                             e.preventDefault();
-                            setShowTool(!showTool);
+                            e.stopPropagation();
+                            setShowTool((prev) => !prev);
                         }}
+                        aria-expanded={showTool}
                         aria-label={t.projects.technologies}
                         className="focus-ring pressable absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-black/60 text-white transition-colors hover:border-brand-green hover:bg-brand-green hover:text-white dark:hover:text-background active:scale-90"
                     >
@@ -182,7 +184,10 @@ const ProjectCard = ({
                     >
                         <button
                             type="button"
-                            onClick={() => setShowTool(false)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setShowTool(false);
+                            }}
                             aria-label={t.assistant.close}
                             className="focus-ring absolute right-4 top-4 rounded-lg p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
                         >
