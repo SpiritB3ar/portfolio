@@ -6,10 +6,12 @@ import { AboutTeaser } from "@/components/home/AboutTeaser";
 import { ContactCTA } from "@/components/home/ContactCTA";
 
 export default async function Home() {
-  const homeData = await getHomeData();
-  const socialLinks = await getSocialLinks();
-  const projects = await getProjects();
-  const about = await getAboutParagraphs();
+  const [homeData, socialLinks, projects, about] = await Promise.all([
+    getHomeData(),
+    getSocialLinks(),
+    getProjects(),
+    getAboutParagraphs(),
+  ]);
 
   return (
     <>

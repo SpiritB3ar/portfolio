@@ -1,10 +1,8 @@
 "use client";
 import React from "react";
 import { MapPin } from "lucide-react";
-import { format } from "date-fns";
-import { es, enUS } from "date-fns/locale";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { Locale } from "@/lib/i18n/dictionary";
+import { formatMonthYear } from "@/lib/date-util";
 
 export interface ExperiencePathProps {
     title: string;
@@ -25,20 +23,13 @@ interface TimelineProps {
     experiences: ExperiencePathProps[];
 }
 
-const formatDate = (dateString: string, lang: Locale) => {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString;
-    const locale = lang === "es" ? es : enUS;
-    const formatted = format(date, "MMM yyyy", { locale });
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-};
-
 const ExperienceRow = ({ item }: { item: ExperiencePathProps }) => {
     const { lang, t } = useLanguage();
 
-    const startLabel = formatDate(item.startDate, lang);
-    const endLabel = item.endDate ? formatDate(item.endDate, lang) : t.experience.now;
+    const startLabel = formatMonthYear(item.startDate, lang, "MMM yyyy", true);
+    const endLabel = item.endDate
+        ? formatMonthYear(item.endDate, lang, "MMM yyyy", true)
+        : t.experience.now;
 
     const descriptionBullets = (item.description ?? "")
         .split(/\r?\n|🔹/)

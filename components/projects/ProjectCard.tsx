@@ -7,8 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useMountedReducedMotion } from "@/hooks/useMountedReducedMotion";
 import Link from "next/link";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { format } from "date-fns";
-import { es, enUS } from "date-fns/locale";
+import { formatMonthYear } from "@/lib/date-util";
 import { ProjectCover } from "./ProjectCover";
 
 const ProjectCard = ({
@@ -38,9 +37,7 @@ const ProjectCard = ({
     );
 
     const publishDate = project.publishedAt
-        ? format(new Date(project.publishedAt), "MMM yyyy", {
-              locale: lang === "es" ? es : enUS,
-          })
+        ? formatMonthYear(project.publishedAt, lang, "MMM yyyy")
         : null;
 
     return (

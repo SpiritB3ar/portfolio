@@ -2,9 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, Calendar, Folder } from "lucide-react";
-import { format } from "date-fns";
-import { es, enUS } from "date-fns/locale";
 import { getHomeData, getProjectBySlug, getProjectNav } from "@/lib/data";
+import { formatMonthYear } from "@/lib/date-util";
 import { serverLang, serverT } from "@/lib/i18n/server-i18n";
 import { ProjectActions } from "@/components/projects/ProjectActions";
 import { ProjectCover } from "@/components/projects/ProjectCover";
@@ -67,9 +66,7 @@ export default async function ProjectDetail({
 
   const cover = project.cover || project.coverImage || "";
   const publishDate = project.publishedAt
-    ? format(new Date(project.publishedAt), "MMMM yyyy", {
-        locale: lang === "es" ? es : enUS,
-      })
+    ? formatMonthYear(project.publishedAt, lang, "MMMM yyyy")
     : null;
 
   const techs = Array.from(

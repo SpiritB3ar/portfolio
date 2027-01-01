@@ -1,23 +1,12 @@
 "use client";
 import React from "react";
-import { format } from "date-fns";
-import { es, enUS } from "date-fns/locale";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { Locale } from "@/lib/i18n/dictionary";
+import { formatMonthYear } from "@/lib/date-util";
 import { EducationType } from "@/types/portfolio";
 
 interface EducationTimelineProps {
     educations: EducationType[];
 }
-
-const formatDate = (date: Date, lang: Locale) => {
-    if (!date) return "";
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return "";
-    const locale = lang === "es" ? es : enUS;
-    const formatted = format(d, "MMM yyyy", { locale });
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-};
 
 const EducationTimeline = ({ educations }: EducationTimelineProps) => {
     const { lang, t } = useLanguage();
@@ -27,8 +16,10 @@ const EducationTimeline = ({ educations }: EducationTimelineProps) => {
     return (
         <div className="divide-y divide-border border-y border-border">
             {educations.map((item) => {
-                const start = formatDate(item.startDate, lang);
-                const end = item.endDate ? formatDate(item.endDate, lang) : t.common.present;
+                const start = formatMonthYear(item.startDate, lang, "MMM yyyy", true);
+                const end = item.endDate
+                    ? formatMonthYear(item.endDate, lang, "MMM yyyy", true)
+                    : t.common.present;
                 return (
                     <div
                         key={item.id}

@@ -9,8 +9,10 @@ export const metadata: Metadata = {
 }
 
 const About = async () => {
-  const paragraphs = await getAboutParagraphs()
-  const skillCategories = await getSkillCategories()
+  const [paragraphs, skillCategories] = await Promise.all([
+    getAboutParagraphs(),
+    getSkillCategories(),
+  ])
 
   return (
     <>

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { ZodSchema } from "zod";
 import { invalidateProfileContextCache } from "./ai/profile-context";
 import { clearReplyCache } from "./ai/reply-cache";
+import { clearPortfolioDataCache } from "./data";
 
 /**
  * Shared API response helpers — the single, consistent contract for every
@@ -18,6 +19,7 @@ import { clearReplyCache } from "./ai/reply-cache";
  * routes after an admin write so updates show up immediately.
  */
 export function invalidatePortfolioCaches(paths: readonly string[] = []): void {
+    clearPortfolioDataCache();
     invalidateProfileContextCache();
     clearReplyCache();
     for (const p of paths) {
